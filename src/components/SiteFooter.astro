@@ -4,15 +4,43 @@ import { profile } from '../data/profile';
 <footer class="colophon">
   <div class="container footer-inner" data-scroll-reveal>
     <span>{profile.brandName} <span class="place">· {profile.location}</span></span>
-    <a href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a>
+    <a class="return-plate" href="#inicio">Volver al taller <span class="return-arrow" aria-hidden="true"></span></a>
   </div>
 </footer>
 <style>
-  .colophon { color:#bbcdbe; background:#102019; border-top:1px solid #395444; }
-  .footer-inner { min-height:4.5rem; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-block:.65rem; font-size:.9rem; }
+  .colophon {
+    color: #bbcdbe;
+    border-top: 1px solid #657b61;
+    background: linear-gradient(180deg, #253c30 0 2px, #102019 2px 6px, transparent 6px), #102019;
+  }
+  .footer-inner { min-height: 5.15rem; display:flex; align-items:center; justify-content:space-between; gap:.7rem 1rem; flex-wrap:wrap; padding-block:.85rem 1rem; font-size:.9rem; }
   .footer-inner > span { color:#efefda; font-weight:500; }
   .place { color:#bbcdbe; font-weight:400; }
-  a { color:inherit; display:inline-flex; align-items:center; gap:8px; min-height:44px; text-decoration:none; }
-  a:hover { color:var(--light-amber); text-decoration:underline; }
-  a:focus-visible { outline-color:var(--light-amber); }
+  .return-plate {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    min-height: 44px;
+    padding: .48rem .8rem .55rem .9rem;
+    border: 1px solid #b68a51;
+    border-top-color: #f2ca91;
+    background: linear-gradient(180deg, #ecd19b, #d9ab70);
+    box-shadow: inset 0 1px #fbe3ad, inset 0 -2px #b88b56, 2px 3px 0 #07160f;
+    color: #232f22;
+    font: 700 .91rem/1.2 var(--font-display);
+    text-decoration: none;
+  }
+  .return-plate:is(:hover, :focus-visible) { background: linear-gradient(180deg, #ffe2b1, #e9ba81); }
+  .return-plate:focus-visible { outline: 2px solid var(--light-amber); outline-offset: 4px; }
+  .return-arrow {
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    clip-path: polygon(43% 0, 57% 0, 57% 15%, 72% 15%, 72% 30%, 86% 30%, 86% 44%, 100% 44%, 100% 58%, 71% 58%, 71% 43%, 57% 43%, 57% 100%, 43% 100%, 43% 43%, 29% 43%, 29% 58%, 0 58%, 0 44%, 14% 44%, 14% 30%, 28% 30%, 28% 15%, 43% 15%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .return-arrow { transition: translate .18s steps(3, end); }
+    .return-plate:is(:hover, :focus-visible) .return-arrow { translate: 0 -3px; }
+  }
 </style>

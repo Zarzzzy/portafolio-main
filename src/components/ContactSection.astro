@@ -22,7 +22,7 @@ const profiles = [
         {email && (
           <div class="contact-mail">
             <span class="mail-stamp" aria-hidden="true"></span>
-            <p class="mail-label">Correo profesional</p>
+            <p class="mail-label">Correo</p>
             <a class="mail-address" href={`mailto:${email}`}><span>{email.slice(0, emailDomainStart)}<wbr />{email.slice(emailDomainStart)}</span></a>
             <div class="mail-actions">
               <button type="button" data-copy-email={email} hidden>Copiar correo</button>
@@ -44,13 +44,21 @@ const profiles = [
     )}
 
     <figure class="contact-window" data-scroll-reveal>
-      <img src={publicAsset('huancayo-atardecer.png')} alt="" width="288" height="105" loading="lazy" decoding="async" />
+      <div class="contact-landscape">
+        <img src={publicAsset('huancayo-atardecer.png')} alt="" width="288" height="105" loading="lazy" decoding="async" />
+        <canvas data-postcard-snow width="288" height="105" aria-hidden="true" hidden></canvas>
+      </div>
+      <button class="snow-control" type="button" data-snow-control aria-label="Pausar nieve de la postal" hidden>
+        <span aria-hidden="true">Ⅱ</span>
+      </button>
       <figcaption>{profile.location}</figcaption>
     </figure>
   </div>
 </section>
 
 <script>
+  import { isSnowSeason } from '../data/workshopScene';
+
   const copy = document.querySelector<HTMLButtonElement>('[data-copy-email]');
   const result = document.querySelector<HTMLElement>('[data-copy-status]');
 
@@ -66,19 +74,111 @@ const profiles = [
       }
     });
   }
+
+  function initializePostcardSnow() {
+    if (!isSnowSeason(new Date())) return;
+
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-postcard-snow]');
+    const control = document.querySelector<HTMLButtonElement>('[data-snow-control]');
+    const icon = control?.querySelector('span');
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context || !control || !icon) return;
+
+    const { width, height } = canvas;
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    let elapsed = 0;
+    let inView = false;
+    let paused = false;
+    let timer: number | undefined;
+
+    const paint = () => {
+      context.clearRect(0, 0, width, height);
+      for (let flake = 0; flake < 30; flake++) {
+        const near = flake % 4 === 0;
+        const x = (flake * 79 + elapsed * (near ? 2.8 : 1.15) + 3 * Math.sin(elapsed * 0.4 + flake) + width) % width;
+        const y = (flake * 37 + elapsed * (near ? 8 : 3.7)) % height;
+        context.fillStyle = near ? '#fff1d9db' : '#dce8d699';
+        context.fillRect(Math.floor(x), Math.floor(y), near ? 2 : 1, 1);
+      }
+
+      context.fillStyle = '#aac3b6';
+      context.fillRect(5, height - 2, 31, 2);
+      context.fillRect(46, height - 1, 39, 1);
+      context.fillRect(108, height - 2, 25, 2);
+      context.fillRect(166, height - 1, 28, 1);
+      context.fillStyle = '#e0e6d3';
+      context.fillRect(13, height - 3, 16, 1);
+      context.fillRect(114, height - 3, 12, 1);
+    };
+
+    canvas.hidden = false;
+    paint();
+    if (!('IntersectionObserver' in window)) return;
+
+    const syncPlayback = () => {
+      window.clearInterval(timer);
+      control.hidden = preference.matches;
+      const action = paused ? 'Reproducir nieve de la postal' : 'Pausar nieve de la postal';
+      control.setAttribute('aria-label', action);
+      icon.textContent = paused ? '▶' : 'Ⅱ';
+      if (paused || preference.matches || !inView || document.hidden) return;
+
+      let previousTick = performance.now();
+      timer = window.setInterval(() => {
+        const now = performance.now();
+        elapsed += Math.min(0.5, (now - previousTick) / 1000);
+        previousTick = now;
+        paint();
+      }, 140);
+    };
+
+    control.addEventListener('click', () => { paused = !paused; syncPlayback(); });
+    preference.addEventListener('change', syncPlayback);
+    document.addEventListener('visibilitychange', syncPlayback);
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncPlayback();
+    }).observe(canvas);
+    syncPlayback();
+  }
+
+  initializePostcardSnow();
 </script>
 
 <style>
   .outreach {
+    --wall-post: clamp(.6rem, 2.65vw, 2.35rem);
     position: relative;
-    z-index: 0;
+    isolation: isolate;
     overflow: hidden;
     color: var(--color-paper);
     background:
-      radial-gradient(ellipse at 85% 0%, #35503d 0%, transparent 62%),
-      repeating-linear-gradient(0deg, #d2c9a209 0 1px, transparent 1px 22px),
-      #132720;
-    border-top: 4px solid #53664d;
+      radial-gradient(ellipse at 80% 54%, #a78a473a 0%, #a38c5022 23%, transparent 55%),
+      repeating-linear-gradient(0deg, #0c201944 0 2px, #b9b4801b 2px 3px, transparent 3px 32px, #78936b10 32px 34px, transparent 34px 54px),
+      linear-gradient(120deg, #11271f 5%, #21382a 70%, #152920);
+    border-block: 3px solid #53664d;
+    border-bottom-color: #2a4133;
+  }
+  .outreach::before,
+  .outreach::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .outreach::before {
+    inset: 0;
+    background:
+      linear-gradient(#586e53 1px, #233b2d 1px 7px, #10261b 7px 11px, transparent 11px) top / 100% 11px no-repeat,
+      linear-gradient(90deg, #10231a 18%, #2e4b36 18% 32%, #20392b 32% 79%, #4d634884 79% 87%, #10271e 87%) left / var(--wall-post) 100% no-repeat,
+      linear-gradient(270deg, #10231a 18%, #2e4b36 18% 32%, #20392b 32% 79%, #4d634884 79% 87%, #10271e 87%) right / var(--wall-post) 100% no-repeat;
+  }
+  .outreach::after {
+    inset: 11px var(--wall-post) auto auto;
+    width: min(62%, 42rem);
+    height: clamp(6rem, 17vw, 13rem);
+    background: linear-gradient(180deg, #78826655, #59614a29);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 89% 100%, 89% 80%, 79% 80%, 79% 61%, 67% 61%, 67% 44%, 54% 44%, 54% 28%, 36% 28%, 36% 13%, 0 13%);
   }
   .contact-inner {
     display: grid;
@@ -109,7 +209,51 @@ const profiles = [
     background: #20372b;
     box-shadow: 3px 4px 0 #0c1d16;
   }
-  .contact-window img { width: 100%; image-rendering: pixelated; }
+  .contact-window::before,
+  .contact-window::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+  .contact-window::before {
+    inset: auto -.53rem -.52rem;
+    z-index: 1;
+    height: .64rem;
+    background: linear-gradient(#a38759 0 2px, #68583d 2px 7px, #443e2c 7px);
+    box-shadow: 2px 3px 0 #0d2018;
+  }
+  .contact-window::after {
+    inset: auto 8% -.91rem;
+    height: .49rem;
+    background: linear-gradient(90deg, #584d36 14px, transparent 14px calc(100% - 14px), #584d36 calc(100% - 14px));
+  }
+  .contact-landscape { position: relative; overflow: hidden; }
+  .contact-landscape :is(img,canvas) { width: 100%; image-rendering: pixelated; }
+  .contact-landscape canvas { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+  .snow-control {
+    position: absolute;
+    inset: 4px 4px auto auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f7e5c4;
+    cursor: pointer;
+  }
+  .snow-control span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 24px;
+    border: 1px solid #687c63;
+    background: #10251eee;
+    font: 500 .66rem/1 var(--font-outlier);
+  }
+  .snow-control:hover span { border-color: #eab97b; }
+  .snow-control:focus-visible { outline-color: var(--light-amber); outline-offset: -3px; }
   .contact-window figcaption {
     position: absolute;
     right: 4px;

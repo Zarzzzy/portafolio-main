@@ -16,6 +16,7 @@ export interface ProfileConfig {
   location: string;
   university: string;
   semester: string;
+  academicStanding: string;
   career: string;
   targetSpecialization: string;
   availability: string;
@@ -41,6 +42,7 @@ export const profile: ProfileConfig = {
   location: 'Huancayo, Perú',
   university: 'Universidad Continental',
   semester: '6.º ciclo en curso',
+  academicStanding: 'Tercio superior de la carrera',
   career: 'Ingeniería de Sistemas e Informática',
   targetSpecialization: 'Ingeniería en Inteligencia Artificial',
   availability: 'Prácticas preprofesionales y sistemas a medida',

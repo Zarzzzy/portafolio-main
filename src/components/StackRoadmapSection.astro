@@ -1,5 +1,6 @@
 ---
 import { roadmapMilestones, roadmapTracks } from '../data/capabilities';
+import pythonSymbol from '../assets/python-simbolo.png';
 ---
 <section class="learning-route" id="ruta-ia" aria-labelledby="ruta-titulo">
   <div class="container">
@@ -14,8 +15,12 @@ import { roadmapMilestones, roadmapTracks } from '../data/capabilities';
               <div class="route-state">
                 <span>{milestone.state}</span>
                 {milestone.state === 'Hoy' && <span class="route-sprites" aria-hidden="true">
-                  <canvas width="40" height="40" data-tech-sprite="python"></canvas>
-                  <canvas width="40" height="40" data-tech-sprite="sql"></canvas>
+                  <span class="route-sprite">
+                    <img src={pythonSymbol.src} width={pythonSymbol.width} height={pythonSymbol.height} alt="" decoding="async" />
+                  </span>
+                  <span class="route-sprite">
+                    <canvas width="40" height="40" data-tech-sprite="sql"></canvas>
+                  </span>
                 </span>}
               </div>
               <h3>{milestone.title}</h3>
@@ -67,7 +72,18 @@ import { roadmapMilestones, roadmapTracks } from '../data/capabilities';
   }
   .route-heading {border-bottom:1px solid var(--rule);padding-bottom:clamp(1.1rem,2.2vw,2rem)}
   .route-state {display:flex;align-items:center;gap:.55rem;font:500 .77rem/1.4 var(--font-outlier);color:var(--muted)}
-  .route-sprites {display:flex;gap:.22rem}
+  .route-sprites {display:flex;gap:.35rem}
+  .route-sprite {
+    display:grid;
+    place-items:center;
+    width:30px;
+    height:30px;
+    border:1px solid #c7b89c;
+    background:#f6ecda;
+    box-shadow:inset 1px 1px #fff9eb,inset -1px -1px #dfcfb3;
+    clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));
+  }
+  .route-sprite img {display:block;width:19px;height:23px;object-fit:contain}
   .route-sprites canvas {display:block;width:20px;height:20px;image-rendering:pixelated}
   .route-heading h2 {font:700 clamp(2.3rem,5vw,5rem)/1.04 var(--font-display);letter-spacing:-.058em}
   .route-heading em {font:italic 400 1.06em/1 Georgia,serif;color:#80512d;letter-spacing:-.052em}

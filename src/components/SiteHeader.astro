@@ -18,7 +18,7 @@ const links = [
         <span class="brand-mark" aria-hidden="true"></span>{profile.brandName}
       </a>
       <button class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false">
-        Secciones <span class="toggle-glyph" aria-hidden="true"></span>
+        Menú <span class="toggle-glyph" aria-hidden="true"><span></span></span>
       </button>
       <nav class="station-nav" id="site-menu" aria-label="Navegación principal">
         {links.map(([href, label]) => <a href={href}>{label}</a>)}
@@ -282,15 +282,22 @@ const links = [
     cursor: pointer;
     font-weight: 500;
   }
+  .menu-toggle:hover { background: #203729; }
   .toggle-glyph {
-    width: 7px;
-    height: 7px;
-    margin-top: -4px;
-    transform: rotate(45deg);
-    border-right: 2px solid var(--brass);
-    border-bottom: 2px solid var(--brass);
+    display: grid;
+    gap: 3px;
+    width: 15px;
   }
-  .menu-toggle[aria-expanded='true'] .toggle-glyph { margin-top: 4px; transform: rotate(225deg); }
+  .toggle-glyph::before,
+  .toggle-glyph span,
+  .toggle-glyph::after {
+    content: '';
+    height: 2px;
+    background: var(--brass);
+  }
+  .menu-toggle[aria-expanded='true'] .toggle-glyph::before { transform: translateY(5px) rotate(45deg); }
+  .menu-toggle[aria-expanded='true'] .toggle-glyph span { opacity: 0; }
+  .menu-toggle[aria-expanded='true'] .toggle-glyph::after { transform: translateY(-5px) rotate(-45deg); }
 
   @media (max-width: 50rem) {
     .masthead {
@@ -340,5 +347,7 @@ const links = [
     .masthead-inner { transition: min-height .22s ease; }
     .masthead-inner::before { transition: inset-block .22s ease; }
     .station-light { transition: transform .33s cubic-bezier(.22, .68, .22, 1), opacity .16s ease; }
+    .toggle-glyph::before, .toggle-glyph::after { transition: transform .19s ease; }
+    .toggle-glyph span { transition: opacity .14s ease; }
   }
 </style>

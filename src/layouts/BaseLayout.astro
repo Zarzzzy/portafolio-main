@@ -70,14 +70,13 @@ const personSchema = {
     <slot />
 
     <script>
-      import { drawTechSprite, drawUcLogo } from '../data/pixelScenes';
+      import { drawTechSprite } from '../data/pixelScenes';
       import type { TechSpriteId } from '../data/capabilities';
 
       function drawSymbols() {
         for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas[data-tech-sprite]')) {
           drawTechSprite(canvas, canvas.dataset.techSprite as TechSpriteId);
         }
-        document.querySelectorAll<HTMLCanvasElement>('canvas[data-uc-logo]').forEach(drawUcLogo);
       }
 
       drawSymbols();

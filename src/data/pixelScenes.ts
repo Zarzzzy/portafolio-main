@@ -83,27 +83,27 @@ const TECH_SPRITES: Record<TechSpriteId, { rows: string[]; colors: Record<string
   sql: {
     rows: [
       '....................',
-      '.....CCCCCCCCCC.....',
-      '...CCLLLLLLLLLLCC...',
-      '..CLLLLLLLLLLLLLLC..',
-      '..CCCCCCCCCCCCCCCC..',
-      '..BBBBBBBBBBBBBBBB..',
-      '..BBBLLBBBBBBBBBBB..',
-      '..BBBBBBBBBBBBBBBB..',
-      '..CCCCCCCCCCCCCCCC..',
-      '..BBBBBBBBBBBBBBBB..',
-      '..BBBLLBBBBBBBBBBB..',
-      '..BBBBBBBBBBBBBBBB..',
-      '..CCCCCCCCCCCCCCCC..',
-      '..BBBBBBBBBBBBBBBB..',
-      '..BBBLLBBBBBBBBBBB..',
-      '..BBBBBBBBBBBBBBBB..',
-      '...BBBBBBBBBBBBBB...',
-      '.....BBBBBBBBBB.....',
-      '....................',
+      '......DDDDDDDD......',
+      '....DDTTTTTTTTDD....',
+      '...DTTLTTTTTTTTTD...',
+      '..DTTLTTTTTTTTTTTD..',
+      '..DRDTTTTTTTTTTDRD..',
+      '..DLBDDDDDDDDDDBRD..',
+      '..DLBBBBBBBBBBBRRD..',
+      '..DLBBBBBBBBBBBRRD..',
+      '..DDLBBBBBBBBBRRDD..',
+      '..DRDDRRRRRRRRDRRD..',
+      '..DLBBDDDDDDDDBRRD..',
+      '..DLBBBBBBBBBBBRRD..',
+      '..DLBBBBBBBBBBBRRD..',
+      '..DDLBBBBBBBBBRRDD..',
+      '..DRDDRRRRRRRRDRRD..',
+      '..DLBBDDDDDDDDBRRD..',
+      '...DDBBBBBBBBBRDD...',
+      '....DDDDDDDDDDDD....',
       '....................',
     ],
-    colors: { B: '#336791', C: '#4EA2C9', L: '#8CE0FF' },
+    colors: { D: '#263e43', T: '#8dc2bc', L: '#c1dfd3', B: '#4e8389', R: '#3c696f' },
   },
   nosql: {
     rows: [
@@ -213,55 +213,4 @@ export function drawTechSprite(canvas: HTMLCanvasElement, techId: TechSpriteId):
   const g = createGrid(canvas, 20, 20, 2);
   if (!g || !spec) return;
   drawMatrix(g, spec.rows, spec.colors, 0, 0);
-}
-
-/**
- * Recreación pixel art 16-bit (28x28) del isotipo de la Universidad Continental
- * (trazos concéntricos en C / perfil de libro abierto en púrpura institucional #6802C1).
- */
-const UC_LOGO_ROWS = [
-  '............................',
-  '..........PPPPPPPP..........',
-  '.......PPPPPLLLLPPPPP.......',
-  '.....PPPPLPPPPPPPPLPPPP.....',
-  '....PPPLPP........PPLPPP....',
-  '...PPLPP...PPPPPP...PPLPP...',
-  '..PPLP...PPPLLLLPPP...PLPP..',
-  '..PPP...PPLP....PLPP...PPP..',
-  '.PPPD..PPLP..PPP..PP........',
-  '.PPPD..PPP..PLLLP...........',
-  '.PPPD..PPP..PLP.............',
-  '.PPPD..PPP..PLP.............',
-  '.PPPD..PPP..PPP.............',
-  '.PPPD..PPP..PPP.............',
-  '.PPPD..PPP..PPP.............',
-  '.PPPD..PPP..PPP.............',
-  '.PPPD..PPP..PLP.............',
-  '.PPPD..PPP..PLP.............',
-  '.PPPD..PPP..PLLLP...........',
-  '.PPPD..PPLP..PPP..PP........',
-  '..PPP...PPLP....PLPP...PPP..',
-  '..PPLP...PPPLLLLPPP...PLPP..',
-  '...PPLPP...PPPPPP...PPLPP...',
-  '....PPPLPP........PPLPPP....',
-  '.....PPPPLPPPPPPPPLPPPP.....',
-  '.......PPPPPLLLLPPPPP.......',
-  '..........PPPPPPPP..........',
-  '............................',
-];
-
-export function drawUcLogo(canvas: HTMLCanvasElement): void {
-  const g = createGrid(canvas, 28, 28, 2);
-  if (!g) return;
-  drawMatrix(
-    g,
-    UC_LOGO_ROWS,
-    {
-      P: '#6802C1',
-      L: '#9B4DFF',
-      D: '#490188',
-    },
-    0,
-    0,
-  );
 }
