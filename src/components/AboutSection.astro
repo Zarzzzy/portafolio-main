@@ -1,5 +1,11 @@
 ---
 import { profile } from '../data/profile';
+import { publicAsset } from '../utils/publicAsset';
+
+const portrait = profile.portrait;
+const portraitSrc = portrait?.src.startsWith('/') && !portrait.src.startsWith('//')
+  ? publicAsset(portrait.src)
+  : portrait?.src;
 ---
 <section id="sobre-mi" class="biography" aria-labelledby="bio-title">
   <div class="container bio-spread">
@@ -11,7 +17,7 @@ import { profile } from '../data/profile';
     </div>
     <div class="student-file" data-scroll-reveal>
       <aside class="student-card" aria-label="Formación de César">
-        {profile.portrait && <img class="portrait" src={profile.portrait.src} alt={profile.portrait.alt} width={profile.portrait.width} height={profile.portrait.height} loading="lazy" />}
+        {portrait && <img class="portrait" src={portraitSrc} alt={portrait.alt} width={portrait.width} height={portrait.height} loading="lazy" />}
         <div class="university">
           <canvas data-uc-logo width="56" height="56" aria-hidden="true"></canvas>
           <span>{profile.university}<small>{profile.location}</small></span>

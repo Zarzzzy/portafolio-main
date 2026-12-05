@@ -1,6 +1,7 @@
 ---
 import { hasContactChannel } from '../data/profile';
 import wall from '../assets/pared-taller.png';
+import { publicAsset } from '../utils/publicAsset';
 
 const activities = [
   { label: 'Analizar', caption: 'Trazo el flujo y las reglas del negocio.', screen: 'El monitor muestra un mapa de las partes del sistema.' },
@@ -21,7 +22,7 @@ const activities = [
     </div>
     <figure class="workshop__station" data-scroll-reveal>
       <div class="workshop__screen">
-        <img src={import.meta.env.BASE_URL + 'taller-huancayo.png'} alt="Mi taller de software con vistas a los Andes de Huancayo, al anochecer." width="288" height="184" fetchpriority="high" data-workshop-poster />
+        <img src={publicAsset('taller-huancayo.png')} alt="Mi taller de software con vistas a los Andes de Huancayo, al anochecer." width="288" height="184" fetchpriority="high" data-workshop-poster />
         <canvas width="288" height="184" role="img" aria-label="Mi taller de software al anochecer." data-workshop-canvas hidden></canvas>
       </div>
       <div data-workshop-interaction hidden>

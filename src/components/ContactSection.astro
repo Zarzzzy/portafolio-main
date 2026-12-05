@@ -1,9 +1,10 @@
 ---
 import { hasContactChannel, profile } from '../data/profile';
+import { publicAsset } from '../utils/publicAsset';
 const email = profile.email.trim();
 const linkedinUrl = profile.linkedinUrl.trim();
 ---
-<section id="contacto" class="outreach" aria-labelledby="contact-title">
+<section id="contacto" class="outreach" aria-labelledby="contact-title" style={`--contact-landscape: url("${publicAsset('huancayo-atardecer.png')}")`}>
   <div class="container contact-inner">
     <div class="contact-copy" data-scroll-reveal>
       <p class="section-kicker">{hasContactChannel ? 'Contacto' : 'Disponibilidad'}</p>
@@ -42,7 +43,7 @@ const linkedinUrl = profile.linkedinUrl.trim();
 </script>
 <style>
   .outreach { background:var(--color-forest); color:var(--color-paper); position:relative; isolation:isolate; overflow:hidden; }
-  .outreach::before { content:''; position:absolute; z-index:-1; inset:0 0 0 35%; background:url('/huancayo-atardecer.png') center bottom/cover no-repeat; image-rendering:pixelated; mask-image:linear-gradient(90deg,transparent,#000 52%); }
+  .outreach::before { content:''; position:absolute; z-index:-1; inset:0 0 0 35%; background:var(--contact-landscape) center bottom/cover no-repeat; image-rendering:pixelated; mask-image:linear-gradient(90deg,transparent,#000 52%); }
   .contact-inner { padding-block:clamp(3.3rem,6vw,6rem); }
   .contact-copy { max-width:min(55%,41rem); }
   .section-kicker { color:var(--light-amber); }

@@ -5,6 +5,7 @@ import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '../styles/main.css';
 import { profile } from '../data/profile';
+import { publicAsset } from '../utils/publicAsset';
 
 interface Props {
   title?: string;
@@ -51,7 +52,7 @@ const personSchema = {
     <meta name="description" content={description} />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta name="theme-color" content="#132720" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={publicAsset('favicon.svg')} />
 
     <meta property="og:locale" content="es_PE" />
     <meta property="og:type" content="website" />

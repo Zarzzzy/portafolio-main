@@ -19,7 +19,7 @@ npm.cmd run check
 # Compilación estática de producción (carpeta dist/)
 npm.cmd run build
 
-# Previsualizar el build de producción
+# Previsualizar el build de producción en /portafolio-main/
 npm.cmd run preview
 ```
 
@@ -53,9 +53,8 @@ Toda tu información editable está centralizada en `src/data/` para que no teng
 4. **Actualizar habilidades o ruta de IA (`src/data/capabilities.ts`)**
    Edita `techBadges` o `roadmapMilestones` conforme completes cursos o nuevos ciclos.
 
-## Despliegue gratuito
+## GitHub Pages
 
-Puedes desplegar el repositorio directamente desde GitHub en **Vercel** o **Cloudflare Pages**:
-- Comando de compilación: `npm run build`
-- Directorio de salida: `dist`
-- Cada `git push` actualizará tu portafolio automáticamente.
+Selecciona **GitHub Actions** como fuente en **Settings → Pages**. El flujo de despliegue compila `dist/` y publica el sitio cuando haces `git push` a `main`.
+
+La dirección de publicación es [zarzzzy.github.io/portafolio-main/](https://zarzzzy.github.io/portafolio-main/). Para trabajar en local, `npm.cmd run dev` sigue usando [localhost:4321](http://localhost:4321/).
