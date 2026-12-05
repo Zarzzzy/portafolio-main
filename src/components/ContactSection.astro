@@ -1,67 +1,204 @@
 ---
 import { hasContactChannel, profile } from '../data/profile';
 import { publicAsset } from '../utils/publicAsset';
+
 const email = profile.email.trim();
-const linkedinUrl = profile.linkedinUrl.trim();
+const emailDomainStart = email.lastIndexOf('@') + 1;
+const profiles = [
+  { name: 'LinkedIn', label: 'Experiencia y formación', url: profile.linkedinUrl.trim() },
+  { name: 'GitHub', label: 'Código y proyectos', url: profile.githubUrl.trim() },
+].filter(({ url }) => url);
 ---
-<section id="contacto" class="outreach" aria-labelledby="contact-title" style={`--contact-landscape: url("${publicAsset('huancayo-atardecer.png')}")`}>
+<section id="contacto" class="outreach" aria-labelledby="contact-title">
   <div class="container contact-inner">
-    <div class="contact-copy" data-scroll-reveal>
+    <div class="contact-copy" data-scroll-reveal="heading">
       <p class="section-kicker">{hasContactChannel ? 'Contacto' : 'Disponibilidad'}</p>
-      <h2 id="contact-title">{hasContactChannel ? 'Hablemos de IA aplicada.' : 'Disponible para prácticas y proyectos.'}</h2>
-      <p>Me interesa colaborar en IA aplicada, automatización y desarrollo con Python.</p>
-      {hasContactChannel && <div class="contact-links">
-        {email ? (
-          <>
-            <a class="direct" href={`mailto:${email}`}>Escríbeme <span aria-hidden="true">↗</span></a>
-            <button type="button" data-copy-email={email} hidden>Copiar correo</button>
-          </>
-        ) : linkedinUrl ? (
-          <a class="direct" href={linkedinUrl} target="_blank" rel="noopener noreferrer">Escríbeme en LinkedIn <span aria-hidden="true">↗</span></a>
-        ) : null}
-      </div>}
-      {email && <div class="email-address">
-        <a href={`mailto:${email}`}>{email}</a>
-        <p class="copy-result" data-copy-status role="status"></p>
-      </div>}
+      <h2 id="contact-title">{hasContactChannel ? <>Hablemos de <em>IA aplicada.</em></> : 'Disponible para prácticas y proyectos.'}</h2>
+      <p>Estoy disponible para prácticas y proyectos de automatización y desarrollo con Python.</p>
     </div>
+
+    {hasContactChannel && (
+      <div class="contact-card" data-scroll-reveal="notebook">
+        {email && (
+          <div class="contact-mail">
+            <span class="mail-stamp" aria-hidden="true"></span>
+            <p class="mail-label">Correo profesional</p>
+            <a class="mail-address" href={`mailto:${email}`}><span>{email.slice(0, emailDomainStart)}<wbr />{email.slice(emailDomainStart)}</span></a>
+            <div class="mail-actions">
+              <button type="button" data-copy-email={email} hidden>Copiar correo</button>
+              <p class="copy-result" data-copy-status role="status"></p>
+            </div>
+          </div>
+        )}
+        {profiles.length > 0 && (
+          <nav class="contact-profiles" aria-label="Perfiles profesionales">
+            {profiles.map(({ name, label, url }) => (
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                <span><strong>{name}</strong><small>{label}</small></span>
+                <span class="profile-arrow" aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
+    )}
+
+    <figure class="contact-window" data-scroll-reveal>
+      <img src={publicAsset('huancayo-atardecer.png')} alt="" width="288" height="105" loading="lazy" decoding="async" />
+      <figcaption>{profile.location}</figcaption>
+    </figure>
   </div>
 </section>
+
 <script>
   const copy = document.querySelector<HTMLButtonElement>('[data-copy-email]');
   const result = document.querySelector<HTMLElement>('[data-copy-status]');
-  if (copy && navigator.clipboard) copy.hidden = false;
-  copy?.addEventListener('click', async () => {
-    if (!result || !copy.dataset.copyEmail) return;
-    try {
-      await navigator.clipboard.writeText(copy.dataset.copyEmail);
-      result.textContent = 'Correo copiado.';
-    } catch {
-      result.textContent = `Puedes copiar la dirección del enlace: ${copy.dataset.copyEmail}`;
-    }
-  });
+
+  if (copy && result && navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      result.textContent = '';
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copyEmail ?? '');
+        result.textContent = 'Correo copiado.';
+      } catch {
+        result.textContent = 'Puedes seleccionar y copiar la dirección.';
+      }
+    });
+  }
 </script>
+
 <style>
-  .outreach { background:var(--color-forest); color:var(--color-paper); position:relative; isolation:isolate; overflow:hidden; }
-  .outreach::before { content:''; position:absolute; z-index:-1; inset:0 0 0 35%; background:var(--contact-landscape) center bottom/cover no-repeat; image-rendering:pixelated; mask-image:linear-gradient(90deg,transparent,#000 52%); }
-  .contact-inner { padding-block:clamp(3.3rem,6vw,6rem); }
-  .contact-copy { max-width:min(55%,41rem); }
-  .section-kicker { color:var(--light-amber); }
-  h2 { font-size:clamp(2.3rem,4.3vw,4.5rem); line-height:1.02; letter-spacing:-.055em; margin:.8rem 0 1rem; }
-  .contact-copy > p:not(.section-kicker) { color:#d8e3d6; max-width:40ch; }
-  .contact-links { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem 1.2rem; margin-top:1.4rem; }
-  .contact-links > * { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; font-weight:500; color:var(--color-paper); }
-  .contact-links a { text-underline-offset:5px; overflow-wrap:anywhere; }
-  .contact-links a:hover { color:var(--light-amber); }
-  .contact-links .direct { padding:.6rem 1rem; background:var(--color-tomato); color:var(--color-ink); text-decoration:none; border-radius:4px; }
-  .contact-links .direct:hover { background:#ffad91; color:var(--color-ink); }
-  .contact-links button { cursor:pointer; border:1px solid #718b76; border-radius:4px; padding:.4rem .75rem; background:#213b30; }
-  .outreach :focus-visible { outline-color:var(--light-amber); }
-  .email-address { margin-top:.75rem; color:#cde0cf; overflow-wrap:anywhere; }
-  .copy-result:not(:empty) { margin-top:.55rem; }
-  @media(max-width:48rem){
-    .contact-copy { max-width:100%; }
-    .outreach::before { inset:auto 0 0; height:115px; background-position:center 74%; mask-image:linear-gradient(transparent,#000 54%); }
-    .contact-inner { padding-bottom:135px; }
+  .outreach {
+    position: relative;
+    z-index: 0;
+    overflow: hidden;
+    color: var(--color-paper);
+    background:
+      radial-gradient(ellipse at 85% 0%, #35503d 0%, transparent 62%),
+      repeating-linear-gradient(0deg, #d2c9a209 0 1px, transparent 1px 22px),
+      #132720;
+    border-top: 4px solid #53664d;
+  }
+  .contact-inner {
+    display: grid;
+    grid-template-areas: 'copy' 'channels' 'window';
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.4rem, 3vw, 2.5rem);
+    padding-block: clamp(2.75rem, 5.7vw, 5.6rem);
+  }
+  .contact-copy { grid-area: copy; }
+  .section-kicker { color: var(--light-amber); }
+  h2 {
+    max-width: 14ch;
+    margin: .72rem 0 1rem;
+    font-size: clamp(2.5rem, 6vw, 5.25rem);
+    line-height: .98;
+    letter-spacing: -.057em;
+  }
+  h2 em { color: var(--light-amber); font: italic 400 1.07em/1 var(--font-editorial); }
+  .contact-copy > p:last-child { max-width: 36ch; color: #d4e0d1; }
+  .contact-window {
+    position: relative;
+    grid-area: window;
+    max-width: 34rem;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid #647b62;
+    background: #20372b;
+    box-shadow: 3px 4px 0 #0c1d16;
+  }
+  .contact-window img { width: 100%; image-rendering: pixelated; }
+  .contact-window figcaption {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    padding: .38rem .7rem;
+    border-top: 1px solid #6b7862;
+    border-left: 1px solid #6b7862;
+    background: #10251e;
+    color: #f0d2a7;
+    font: 500 .68rem/1.2 var(--font-outlier);
+  }
+  .contact-card {
+    grid-area: channels;
+    align-self: center;
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 2.2rem);
+    border: 1px solid #c7b38a;
+    border-top: 4px solid #e0aa66;
+    background: repeating-linear-gradient(0deg, transparent 0 1.25rem, #796d4e14 1.25rem calc(1.25rem + 1px)), #f5ebd6;
+    color: #15291e;
+    box-shadow: 4px 5px 0 #17261c, 5px 6px 0 #6d795a;
+  }
+  .contact-card :focus-visible { outline-color: var(--color-focus); }
+  .contact-mail { position: relative; }
+  .mail-stamp {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 28px;
+    height: 20px;
+    border: 2px solid #a15439;
+    box-shadow: 2px 2px 0 #dfc4a5;
+    pointer-events: none;
+  }
+  .mail-stamp::before {
+    content: '';
+    position: absolute;
+    inset: 2px 2px auto;
+    height: 9px;
+    background: #a15439;
+    clip-path: polygon(0 0, 10% 0, 10% 19%, 24% 19%, 24% 38%, 38% 38%, 38% 57%, 62% 57%, 62% 38%, 76% 38%, 76% 19%, 90% 19%, 90% 0, 100% 0, 100% 33%, 86% 33%, 86% 52%, 72% 52%, 72% 71%, 58% 71%, 58% 92%, 42% 92%, 42% 71%, 28% 71%, 28% 52%, 14% 52%, 14% 33%, 0 33%);
+  }
+  .mail-label { margin-right: 2.8rem; color: #795139; font: 500 .73rem/1.4 var(--font-outlier); }
+  .mail-address {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 44px;
+    margin: .28rem 0 .4rem;
+    font: 700 clamp(.9rem, 1.62vw, 1.28rem)/1.3 var(--font-display);
+    overflow-wrap: anywhere;
+    text-decoration-color: #ab7151;
+    text-underline-offset: 5px;
+  }
+  .mail-address:hover { color: var(--color-accent); }
+  .mail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; }
+  .mail-actions button {
+    min-height: 44px;
+    padding: .45rem .8rem;
+    border: 1px solid #65795c;
+    background: #263f2f;
+    color: #fcf4df;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .mail-actions button:hover { background: #3a5640; }
+  .copy-result { color: #46573f; font-size: .88rem; }
+  .contact-profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .65rem; }
+  .contact-mail + .contact-profiles { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed #a79776; }
+  .contact-profiles a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    min-height: 58px;
+    padding: .58rem .75rem;
+    border: 1px solid #b9af95;
+    background: #fff9ea;
+    text-decoration: none;
+  }
+  .contact-profiles a:hover { border-color: #9c583b; background: #fff2db; }
+  .contact-profiles strong { display: block; font-family: var(--font-display); line-height: 1.12; }
+  .contact-profiles small { color: #525c48; }
+  .profile-arrow { color: #8e492f; font: 500 .92rem/1 var(--font-outlier); }
+  @media (min-width: 54rem) {
+    .contact-inner {
+      grid-template-areas: 'copy channels' 'window channels';
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+      column-gap: clamp(2.5rem, 6.3vw, 6rem);
+      row-gap: 1.5rem;
+    }
   }
 </style>

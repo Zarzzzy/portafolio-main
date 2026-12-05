@@ -2,6 +2,7 @@
 import { hasContactChannel, profile } from '../data/profile';
 
 const links = [
+  ['#inicio', 'Inicio'],
   ['#proyectos', 'Proyectos'],
   ['#ruta-ia', 'Ruta IA'],
   ['#flujo', 'Flujo'],
@@ -13,7 +14,7 @@ const links = [
 <header class="masthead">
   <div class="masthead-surface" data-masthead-surface>
     <div class="container masthead-inner">
-      <a class="brand" href="#contenido" aria-label={`Inicio, ${profile.brandName}`}>
+      <a class="brand" href="#inicio" aria-label={`Inicio, ${profile.brandName}`}>
         <span class="brand-mark" aria-hidden="true"></span>{profile.brandName}
       </a>
       <button class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false">

@@ -44,9 +44,9 @@ export const profile: ProfileConfig = {
   career: 'Ingeniería de Sistemas e Informática',
   targetSpecialization: 'Ingeniería en Inteligencia Artificial',
   availability: 'Prácticas preprofesionales y sistemas a medida',
-  email: '',
-  githubUrl: '',
-  linkedinUrl: '',
+  email: 'castellanospalominocesar@gmail.com',
+  githubUrl: 'https://github.com/Zarzzzy',
+  linkedinUrl: 'https://www.linkedin.com/in/cesar-castellanos-dev',
   portrait: null,
   seo: {
     title: 'César Castellanos | AI Engineering en formación',
@@ -58,4 +58,4 @@ export const profile: ProfileConfig = {
   },
 };
 
-export const hasContactChannel = Boolean(profile.email.trim() || profile.linkedinUrl.trim());
+export const hasContactChannel = Boolean(profile.email.trim() || profile.linkedinUrl.trim() || profile.githubUrl.trim());

@@ -1,18 +1,10 @@
 ---
 import { profile } from '../data/profile';
-
-const socialLinks = [
-  { name: 'LinkedIn', url: profile.linkedinUrl.trim() },
-  { name: 'GitHub', url: profile.githubUrl.trim() },
-].filter(link => link.url);
 ---
 <footer class="colophon">
   <div class="container footer-inner" data-scroll-reveal>
     <span>{profile.brandName} <span class="place">· {profile.location}</span></span>
-    {socialLinks.length > 0 && <nav class="social-links" aria-label="Perfiles profesionales">
-      {socialLinks.map(link => <a href={link.url} target="_blank" rel="noopener noreferrer">{link.name} <span aria-hidden="true">↗</span></a>)}
-    </nav>}
-    <a href="#contenido">Volver al inicio <span aria-hidden="true">↑</span></a>
+    <a href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a>
   </div>
 </footer>
 <style>
@@ -20,7 +12,6 @@ const socialLinks = [
   .footer-inner { min-height:4.5rem; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-block:.65rem; font-size:.9rem; }
   .footer-inner > span { color:#efefda; font-weight:500; }
   .place { color:#bbcdbe; font-weight:400; }
-  .social-links { display:flex; gap:.5rem 1.2rem; flex-wrap:wrap; }
   a { color:inherit; display:inline-flex; align-items:center; gap:8px; min-height:44px; text-decoration:none; }
   a:hover { color:var(--light-amber); text-decoration:underline; }
   a:focus-visible { outline-color:var(--light-amber); }
