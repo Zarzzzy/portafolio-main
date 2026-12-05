@@ -1,0 +1,218 @@
+---
+import { hasContactChannel } from '../data/profile';
+import wall from '../assets/pared-taller.png';
+
+const activities = [
+  { label: 'Analizar', caption: 'Trazo el flujo y las reglas del negocio.', screen: 'El monitor muestra un mapa de las partes del sistema.' },
+  { label: 'Programar', caption: 'Escribo código y reviso los cambios de los agentes.', screen: 'En el monitor está abierto el editor de código.' },
+  { label: 'Desplegar', caption: 'Reviso los registros y publico la versión en el VPS.', screen: 'El monitor muestra el avance del despliegue.' },
+];
+---
+<section class="workshop" aria-labelledby="workshop-title" style={`--workshop-wall: url("${wall.src}")`} data-workshop>
+  <div class="container workshop__grid">
+    <div class="workshop__intro" data-scroll-reveal>
+      <p class="workshop__focus">AI Engineering en formación</p>
+      <h1 id="workshop-title">Software desde <em>Huancayo.</em></h1>
+      <p class="workshop__description">Estudio Ingeniería de Sistemas. Construyo y mantengo software en producción con Python, datos y agentes de IA.</p>
+      <div class="workshop__actions">
+        <a class="workshop__cta" href="#proyectos">Ver proyectos <span aria-hidden="true">↓</span></a>
+        {hasContactChannel && <a class="workshop__contact" href="#contacto">Contactar</a>}
+      </div>
+    </div>
+    <figure class="workshop__station" data-scroll-reveal>
+      <div class="workshop__screen">
+        <img src={import.meta.env.BASE_URL + 'taller-huancayo.png'} alt="Mi taller de software con vistas a los Andes de Huancayo, al anochecer." width="288" height="184" fetchpriority="high" data-workshop-poster />
+        <canvas width="288" height="184" role="img" aria-label="Mi taller de software al anochecer." data-workshop-canvas hidden></canvas>
+      </div>
+      <div data-workshop-interaction hidden>
+        <div class="workshop__bar">
+          <div class="workshop__modes" role="group" aria-label="Actividad del taller">
+            {activities.map((activity, index) => (
+              <button type="button" data-workshop-mode data-caption={activity.caption} data-screen={activity.screen} aria-pressed={index === 0 ? 'true' : 'false'}>
+                {activity.label}
+              </button>
+            ))}
+          </div>
+          <button class="workshop__pause" type="button" data-workshop-pause aria-label="Pausar animación del taller">
+            <span aria-hidden="true">Ⅱ</span>
+          </button>
+        </div>
+      </div>
+      <figcaption class="workshop__caption" aria-live="polite" data-workshop-caption hidden>{activities[0].caption}</figcaption>
+    </figure>
+  </div>
+</section>
+<script>
+  import { createWorkshop, isSnowSeason } from '../data/workshopScene';
+
+  function initializeWorkshop(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-workshop-canvas]');
+    const poster = root.querySelector<HTMLImageElement>('[data-workshop-poster]');
+    const controls = root.querySelector<HTMLElement>('[data-workshop-interaction]');
+    const caption = root.querySelector<HTMLElement>('[data-workshop-caption]');
+    const pause = root.querySelector<HTMLButtonElement>('[data-workshop-pause]');
+    const modes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-workshop-mode]'));
+    if (!canvas || !poster || !controls || !caption || !pause || !modes.length) return;
+    const draw = createWorkshop(canvas);
+    if (!draw) return;
+
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    let playing = !preference.matches;
+    let inView = !('IntersectionObserver' in window);
+    let mode = 0;
+    let time = 0;
+    let timer: number | undefined;
+
+    const paint = () => draw(mode, time, isSnowSeason(new Date()));
+    const syncPlayback = () => {
+      window.clearInterval(timer);
+      const action = playing ? 'Pausar animación del taller' : 'Reproducir animación del taller';
+      pause.setAttribute('aria-label', action);
+      pause.title = action;
+      pause.querySelector('span')!.textContent = playing ? 'Ⅱ' : '▶';
+      if (!playing || !inView || document.hidden) return;
+      let lastTick = performance.now();
+      timer = window.setInterval(() => {
+        const now = performance.now();
+        time += Math.min(0.5, (now - lastTick) / 1000);
+        lastTick = now;
+        paint();
+      }, 140);
+    };
+
+    function selectMode(index: number) {
+      mode = index;
+      modes.forEach((button, at) => button.setAttribute('aria-pressed', String(index === at)));
+      const active = modes[index].dataset;
+      caption!.textContent = active.caption ?? '';
+      canvas!.setAttribute('aria-label', 'Robot en un taller con vistas a los Andes. ' + active.screen);
+      paint();
+    }
+
+    modes.forEach((button, index) => button.addEventListener('click', () => selectMode(index)));
+    pause.addEventListener('click', () => { playing = !playing; syncPlayback(); });
+    preference.addEventListener('change', () => { playing = !preference.matches; syncPlayback(); });
+    document.addEventListener('visibilitychange', syncPlayback);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        syncPlayback();
+      }).observe(root);
+    }
+
+    selectMode(0);
+    syncPlayback();
+    canvas.hidden = false;
+    poster.hidden = true;
+    controls.hidden = false;
+    caption.hidden = false;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-workshop]').forEach(initializeWorkshop);
+</script>
+<style>
+  .workshop {
+    background: var(--color-forest);
+    color: var(--color-paper);
+    position: relative;
+    isolation: isolate;
+  }
+  .workshop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--workshop-wall) left bottom / auto 100% no-repeat;
+    image-rendering: pixelated;
+  }
+  .workshop__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.6rem, 3.3vw, 3.5rem);
+    padding-block: clamp(2rem, 4.5vw, 4.2rem);
+  }
+  .workshop h1 {
+    margin: 0;
+    color: var(--color-paper);
+    font: 700 clamp(2.85rem, 8.8vw, 4rem)/.98 var(--font-display);
+    letter-spacing: -.065em;
+    text-wrap: initial;
+  }
+  .workshop h1 em {
+    display: inline-block;
+    color: var(--light-amber);
+    font: italic 500 1.06em/.99 var(--font-editorial);
+    letter-spacing: -.065em;
+  }
+  .workshop__focus {
+    color: #bfd4c2;
+    font: 500 clamp(.75rem, 1.15vw, .9rem)/1.5 var(--font-outlier);
+    margin-bottom: clamp(.7rem, 1.5vw, 1.2rem);
+  }
+  .workshop__description {
+    margin: 1.1rem 0 1.4rem;
+    max-width: 39ch;
+    color: #d5e0d3;
+    font-size: clamp(1rem, 1.5vw, 1.18rem);
+    line-height: 1.5;
+  }
+  .workshop__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1.15rem; }
+  .workshop__contact { display: inline-flex; align-items: center; min-height: 46px; color: #d9e4d8; font-weight: 500; text-underline-offset: 5px; }
+  .workshop__contact:hover { color: var(--light-amber); }
+  .workshop__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 46px;
+    padding: .7rem 1.15rem;
+    border-radius: 4px;
+    background: var(--color-tomato);
+    color: var(--color-ink);
+    text-decoration: none;
+    font: 700 1rem/1.2 var(--font-display);
+  }
+  .workshop__cta:hover { background: #ffa18b; }
+  .workshop__station { min-width: 0; margin: 0; }
+  .workshop__screen {
+    background: #172e2b;
+    aspect-ratio: 288 / 184;
+    box-shadow: 0 12px 36px #07181170, 14px 10px 52px #eab97b21;
+  }
+  .workshop__screen :is(canvas,img) { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+  .workshop [hidden] { display: none !important; }
+  .workshop__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+    border-top: 2px solid #577864;
+    padding-top: 8px;
+  }
+  .workshop__modes { display: flex; flex-wrap: wrap; gap: 2px; }
+  .workshop__bar button {
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: #d4e0d4;
+    font: 500 clamp(.75rem, 1.1vw, .875rem)/1.1 var(--font-outlier);
+    padding: .55rem .5rem;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .workshop__bar button:hover { background: #345644; }
+  .workshop__bar button[aria-pressed='true'] { background: #354d3f; color: #fff0d4; border-color: #758771; }
+  .workshop__bar .workshop__pause { min-width: 44px; border-color: #687e6d; }
+  .workshop__caption { color: #bfcebc; margin-top: .55rem; font-size: .9rem; }
+  .workshop :focus-visible { outline: 3px solid #ffcf8e; outline-offset: 3px; }
+  @media (min-width: 48rem) {
+    .workshop::before { background-size: 100% 100%; }
+    .workshop__grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+    .workshop h1 { font-size: clamp(3.4rem, 6.6vw, 6.6rem); }
+    .workshop h1 em { display: block; }
+    .workshop__description { margin: 1.5rem 0 1.65rem; }
+  }
+</style>
+

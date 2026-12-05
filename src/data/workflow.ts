@@ -1,0 +1,42 @@
+export const workflowSteps = [
+  {
+    id: 'analisis',
+    label: 'Análisis',
+    title: 'La última unidad',
+    summary: 'En Memimo, registrar una venta también cambia lo que queda en el mostrador.',
+    decision: 'Defino cuándo se descuenta el producto y qué debe pasar cuando se agota.',
+    assistance: 'Le pido que busque excepciones, como una segunda venta sobre el mismo stock.',
+  },
+  {
+    id: 'interfaz',
+    label: 'Interfaz',
+    title: 'Una caja fácil de leer',
+    summary: 'El prototipo de caja pone el sabor, la cantidad y la disponibilidad en la misma vista.',
+    decision: 'Elijo qué datos necesita ver quien atiende antes de confirmar la venta.',
+    assistance: 'Comparo variantes de pantalla en Stitch y reviso la claridad de cada paso.',
+  },
+  {
+    id: 'datos',
+    label: 'Datos',
+    title: 'El rastro de cada venta',
+    summary: 'La venta y el movimiento de inventario deben quedar relacionados para poder revisar el cierre.',
+    decision: 'Decido qué guarda cada registro y cómo se actualiza el stock junto con la venta.',
+    assistance: 'Reviso con el agente las relaciones y las consultas del modelo SQL.',
+  },
+  {
+    id: 'pruebas',
+    label: 'Pruebas',
+    title: 'Probar el límite',
+    summary: 'Uso el caso de la última unidad para comprobar tanto la venta válida como el siguiente intento.',
+    decision: 'Reviso los cambios y compruebo que un intento rechazado conserve el inventario.',
+    assistance: 'El agente propone casos de prueba e implementa ajustes que después verifico.',
+  },
+  {
+    id: 'despliegue',
+    label: 'Despliegue',
+    title: 'Comprobar el cierre',
+    summary: 'Antes de dar el cambio por listo, sigo una venta de prueba desde la caja hasta el resumen del día.',
+    decision: 'Verifico el flujo, reviso los registros del servidor y decido cuándo publicar.',
+    assistance: 'Uso el agente para interpretar mensajes del registro e investigar incidencias.',
+  },
+] as const;

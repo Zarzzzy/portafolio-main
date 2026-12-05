@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Hero from '../components/Hero.astro';
+import ProjectsSection from '../components/ProjectsSection.astro';
+import StackRoadmapSection from '../components/StackRoadmapSection.astro';
+import WorkflowBand from '../components/WorkflowBand.astro';
+import AboutSection from '../components/AboutSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<BaseLayout>
+  <SiteHeader />
+  <main id="contenido" tabindex="-1">
+    <Hero />
+    <ProjectsSection />
+    <StackRoadmapSection />
+    <WorkflowBand />
+    <AboutSection />
+    <ContactSection />
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  import { initializeScrollMotion } from '../scripts/scrollMotion';
+
+  initializeScrollMotion();
+</script>

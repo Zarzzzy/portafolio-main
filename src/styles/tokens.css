@@ -1,0 +1,20 @@
+:root {
+  --container: 86rem;
+  --gutter: clamp(1.1rem, 4.2vw, 4rem);
+  --section-gap: clamp(3rem, 6vw, 6rem);
+  --text-md: 1rem;
+
+  --color-paper: #f5eddf;
+  --color-forest: #132720;
+  --color-ink: #132720;
+  --color-muted: #506452;
+  --color-tomato: #ff8067;
+  --color-accent: #a44430;
+  --color-focus: #a13d28;
+  --light-amber: #eab97b;
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-editorial: Georgia, 'Times New Roman', serif;
+  --font-outlier: 'JetBrains Mono', ui-monospace, monospace;
+}

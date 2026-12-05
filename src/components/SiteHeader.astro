@@ -1,0 +1,343 @@
+---
+import { hasContactChannel, profile } from '../data/profile';
+
+const links = [
+  ['#proyectos', 'Proyectos'],
+  ['#ruta-ia', 'Ruta IA'],
+  ['#flujo', 'Flujo'],
+  ['#sobre-mi', 'Sobre mí'],
+  ...(hasContactChannel ? [['#contacto', 'Contacto']] : []),
+];
+---
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="masthead">
+  <div class="masthead-surface" data-masthead-surface>
+    <div class="container masthead-inner">
+      <a class="brand" href="#contenido" aria-label={`Inicio, ${profile.brandName}`}>
+        <span class="brand-mark" aria-hidden="true"></span>{profile.brandName}
+      </a>
+      <button class="menu-toggle" type="button" aria-controls="site-menu" aria-expanded="false">
+        Secciones <span class="toggle-glyph" aria-hidden="true"></span>
+      </button>
+      <nav class="station-nav" id="site-menu" aria-label="Navegación principal">
+        {links.map(([href, label]) => <a href={href}>{label}</a>)}
+        <span class="station-light" aria-hidden="true"></span>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.masthead')!;
+  const surface = header.querySelector<HTMLElement>('[data-masthead-surface]')!;
+  const nav = header.querySelector<HTMLElement>('#site-menu')!;
+  const toggle = header.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const anchors = Array.from(nav.querySelectorAll<HTMLAnchorElement>('a'));
+  const sections = anchors.map(anchor => document.getElementById(anchor.hash.slice(1)));
+  const mobile = matchMedia('(max-width: 50rem)');
+  header.dataset.enhanced = 'true';
+
+  function setOpen(open: boolean) {
+    header.toggleAttribute('data-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+
+  toggle.addEventListener('click', () => setOpen(!header.hasAttribute('data-open')));
+  header.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('click', event => {
+    if (event.target instanceof Node && !header.contains(event.target)) setOpen(false);
+  });
+  header.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && header.hasAttribute('data-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  header.addEventListener('focusout', event => {
+    if (event.relatedTarget instanceof Node && !header.contains(event.relatedTarget)) setOpen(false);
+  });
+
+  let frame = 0;
+  let current = -1;
+  let trackChanged = true;
+
+  function render() {
+    frame = 0;
+    const offset = window.scrollY;
+    const condensed = offset > (mobile.matches ? 24 : 40);
+    const boundary = surface.getBoundingClientRect().bottom + 24;
+    const end = document.documentElement.scrollHeight - window.innerHeight;
+    let located = -1;
+    sections.forEach((section, index) => {
+      if (section && section.getBoundingClientRect().top <= boundary) located = index;
+    });
+    if (end > 0 && offset >= end - 3) located = anchors.length - 1;
+
+    const changed = located !== current;
+    const selected = anchors[located];
+    const position = selected && !mobile.matches && (changed || trackChanged)
+      ? selected.getBoundingClientRect()
+      : null;
+    const track = position && nav.getBoundingClientRect();
+
+    header.toggleAttribute('data-condensed', condensed);
+    if (changed) {
+      anchors[current]?.removeAttribute('aria-current');
+      selected?.setAttribute('aria-current', 'location');
+      nav.toggleAttribute('data-located', Boolean(selected));
+      current = located;
+    }
+    if (position && track) {
+      const center = position.left - track.left - nav.clientLeft + position.width / 2;
+      nav.style.setProperty('--light-center', `${center}px`);
+    }
+    trackChanged = false;
+  }
+
+  function schedule() {
+    if (!frame) frame = window.requestAnimationFrame(render);
+  }
+
+  function measureTrack() {
+    trackChanged = true;
+    schedule();
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', measureTrack, { passive: true });
+  window.addEventListener('pageshow', measureTrack);
+  mobile.addEventListener('change', () => {
+    setOpen(false);
+    measureTrack();
+  });
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(measureTrack);
+    observer.observe(nav);
+    observer.observe(surface);
+  }
+  render();
+</script>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 12px;
+    z-index: 110;
+    padding: .55rem 1rem;
+    transform: translateY(-180%);
+    color: var(--color-ink);
+    background: var(--color-paper);
+  }
+  .skip-link:focus { transform: none; }
+
+  .masthead {
+    --masthead-height: 6.125rem;
+    --masthead-compact-height: 4.25rem;
+    --lettering: #f0ead8;
+    --brass: #f4bd7b;
+    min-height: var(--masthead-height);
+    color: var(--lettering);
+  }
+  .masthead[data-enhanced] {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .masthead-surface {
+    --face-height: var(--masthead-height);
+    position: relative;
+    pointer-events: auto;
+    background:
+      linear-gradient(110deg, #47634c35, #192e23d9 58%, #172820),
+      repeating-linear-gradient(0deg, #182d22 0 5px, #284435 5px 6px, #1b3024 6px 13px);
+    border-block: 1px solid #52644b;
+    border-bottom-color: #667451;
+    box-shadow: inset 0 3px #2b4336, inset 0 -4px #0c1c14, 0 3px #091b14a3, 0 9px 16px #091b1433;
+  }
+  .masthead[data-condensed] .masthead-surface { --face-height: var(--masthead-compact-height); }
+  .masthead-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: calc(var(--face-height) - 2px);
+    gap: clamp(.5rem, 2vw, 1.75rem);
+    padding-block: .34rem;
+  }
+  .masthead-inner::before {
+    content: '';
+    position: absolute;
+    inset-block: 10px;
+    inset-inline: calc(var(--gutter) - 11px);
+    pointer-events: none;
+    border: 1px solid #92a48422;
+    border-top-color: #92a4843d;
+    clip-path: polygon(0 7px, 7px 7px, 7px 0, calc(100% - 7px) 0, calc(100% - 7px) 7px, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 7px calc(100% - 7px), 0 calc(100% - 7px));
+  }
+  .masthead[data-condensed] .masthead-inner::before { inset-block: 6px; }
+  .brand {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .68rem;
+    min-height: 44px;
+    color: inherit;
+    font: 700 clamp(1.04rem, 1.65vw, 1.35rem)/1.05 var(--font-display);
+    letter-spacing: -.046em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    --chip: 36px;
+    position: relative;
+    display: block;
+    flex: 0 0 var(--chip);
+    width: var(--chip);
+    height: var(--chip);
+    color: var(--brass);
+    background: linear-gradient(135deg, #182b22, #0d1e17);
+    border: 1px solid #7b81617a;
+    border-bottom-color: #90906b;
+    box-shadow: inset 1px 2px #0c1c14, inset -1px -1px #3d5544, 0 2px #14291e;
+  }
+  .brand-mark::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 9px);
+    left: calc(50% - 8px);
+    width: 3px;
+    height: 3px;
+    background: currentColor;
+    box-shadow: 3px 0, 6px 0, 9px 0, 12px 0, -3px 3px, -3px 6px, -3px 9px, -3px 12px, 0 15px, 3px 15px, 6px 15px, 9px 15px, 12px 15px, 12px 9px #916647, 15px 9px #b98052;
+    filter: drop-shadow(0 1px #080e0b);
+  }
+  .brand:hover { color: #ffe2b8; }
+  .brand:hover .brand-mark { color: #ffd4a2; }
+
+  .station-nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .18rem;
+    padding: .18rem .3rem .36rem;
+    border: 1px solid #65785a;
+    background: #101f18;
+    box-shadow: inset 0 2px #091710, 0 2px #102218;
+  }
+  .station-nav::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    inset-inline: .45rem;
+    height: 1px;
+    pointer-events: none;
+    background: #9b8255;
+    opacity: .65;
+  }
+  .station-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: clamp(.65rem, 1.3vw, 1.12rem);
+    color: #d6e2d1;
+    font-size: .94rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .station-nav a:hover { background: #23382a; color: #fff0d5; }
+  .station-nav a[aria-current='location'] { color: #ffd59d; }
+  .station-light {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    bottom: 2px;
+    width: 28px;
+    height: 5px;
+    transform: translateX(calc(var(--light-center, 0px) - 14px));
+    opacity: 0;
+    pointer-events: none;
+    background: var(--brass);
+    clip-path: polygon(0 60%, 12% 60%, 12% 20%, 24% 20%, 24% 0, 76% 0, 76% 20%, 88% 20%, 88% 60%, 100% 60%, 100% 100%, 0 100%);
+  }
+  .station-nav[data-located] .station-light { opacity: 1; }
+  .masthead :focus-visible { outline-color: var(--brass); outline-offset: -2px; }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding-inline: .67rem;
+    border: 1px solid #75836a;
+    color: var(--lettering);
+    background: #12251b;
+    box-shadow: inset 0 -2px #0b1a13, 0 2px #102218;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .toggle-glyph {
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    transform: rotate(45deg);
+    border-right: 2px solid var(--brass);
+    border-bottom: 2px solid var(--brass);
+  }
+  .menu-toggle[aria-expanded='true'] .toggle-glyph { margin-top: 4px; transform: rotate(225deg); }
+
+  @media (max-width: 50rem) {
+    .masthead {
+      --masthead-height: 4.75rem;
+      --masthead-compact-height: 3.75rem;
+    }
+    .masthead-inner { flex-wrap: wrap; }
+    .brand { gap: .45rem; font-size: clamp(.952rem, 3.4vw, 1.12rem); }
+    .brand-mark { --chip: 31px; }
+    .menu-toggle { font-size: .88rem; }
+    .masthead[data-enhanced] .menu-toggle { display: inline-flex; }
+    .station-nav {
+      flex-basis: 100%;
+      flex-wrap: wrap;
+      padding: .35rem;
+    }
+    .masthead[data-enhanced] .station-nav {
+      position: absolute;
+      z-index: 2;
+      top: calc(100% - 2px);
+      inset-inline: var(--gutter);
+      display: none;
+      max-height: min(65svh, 24rem);
+      overflow-y: auto;
+      padding: .38rem;
+      box-shadow: 0 6px #0a1c1544, 0 10px 26px #0a1c154e;
+    }
+    .masthead[data-open] .station-nav { display: grid; gap: 0; }
+    .masthead[data-open] .station-nav a {
+      position: relative;
+      padding-inline: 1.45rem .75rem;
+    }
+    .masthead[data-open] .station-nav a + a { border-top: 1px solid #52645252; }
+    .station-nav a[aria-current='location'] { background: #253b2b; }
+    .station-nav a[aria-current='location']::before {
+      content: '';
+      position: absolute;
+      left: .55rem;
+      width: .38rem;
+      height: .38rem;
+      background: var(--brass);
+    }
+    .station-nav::after, .station-light { display: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .masthead-inner { transition: min-height .22s ease; }
+    .masthead-inner::before { transition: inset-block .22s ease; }
+    .station-light { transition: transform .33s cubic-bezier(.22, .68, .22, 1), opacity .16s ease; }
+  }
+</style>

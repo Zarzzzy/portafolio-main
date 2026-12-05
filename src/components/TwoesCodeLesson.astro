@@ -1,0 +1,228 @@
+---
+const solutions = [
+  { id: 'a', label: 'Solución A' },
+  { id: 'b', label: 'Solución B' },
+] as const;
+
+const functionStart = 'def aprobados(notas):\n';
+const functionBody = '    return sum(\n        n >= 11 for n in notas\n    )';
+
+const testCases = [
+  { name: 'Notas mixtas', grades: [8, 11, 16], expected: 2 },
+  { name: 'Lista vacía', grades: [], expected: 0 },
+];
+---
+
+<form class="demo classroom" aria-labelledby="lesson-title" data-classroom>
+  <div class="classroom-top">
+    <strong>TwoesCode</strong>
+    <span>Reto de muestra</span>
+  </div>
+  <header class="lesson-intro">
+    <div>
+      <p class="lesson-subject">Python</p>
+      <h4 id="lesson-title">Cuenta los aprobados</h4>
+      <p>Recibe una lista de notas y cuenta cuántas son 11 o más.</p>
+    </div>
+    <span class="lesson-book" aria-hidden="true"></span>
+  </header>
+
+  <div class="lesson-workspace">
+    <fieldset class="lesson-choices" data-lesson-choices hidden>
+      <legend class="visually-hidden">Elige una solución</legend>
+      {solutions.map(({ id, label }) => (
+        <label class="solution-choice">
+          <input type="radio" name="aprobados" value={id} checked={id === 'a'} />
+          <span>{label}</span>
+        </label>
+      ))}
+    </fieldset>
+    {solutions.map(({ id, label }) => (
+      <div class="lesson-code" role="group" aria-label={`${label} en Python`} data-lesson-code={id} hidden={id !== 'a'}>
+        <pre><code>{functionStart + (id === 'a' ? '    assert notas\n' : '') + functionBody}</code></pre>
+      </div>
+    ))}
+  </div>
+
+  <div class="lesson-results">
+    <div class="lesson-results-head">
+      <h5>Casos de prueba <span class="lesson-score" data-lesson-score aria-hidden="true"></span></h5>
+      <button type="submit" data-lesson-run hidden>Probar solución</button>
+    </div>
+    <ul class="test-cards" aria-label="Resultados por caso">
+      {testCases.map(({ name, grades, expected }) => (
+        <li class="test-card" data-lesson-case data-test-name={name} data-grades={JSON.stringify(grades)} data-expected={expected}>
+          <strong>{name}</strong>
+          <code>[{grades.join(', ')}]</code>
+          <span class="test-detail" data-test-detail>Esperado: {expected}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="visually-hidden" role="status" data-lesson-status></p>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-classroom]').forEach(lesson => {
+    const choices = lesson.querySelector<HTMLFieldSetElement>('[data-lesson-choices]')!;
+    const run = lesson.querySelector<HTMLButtonElement>('[data-lesson-run]')!;
+    const score = lesson.querySelector<HTMLElement>('[data-lesson-score]')!;
+    const announcement = lesson.querySelector<HTMLElement>('[data-lesson-status]')!;
+    const samples = [...lesson.querySelectorAll<HTMLElement>('[data-lesson-code]')];
+    const cases = [...lesson.querySelectorAll<HTMLElement>('[data-lesson-case]')].map(card => ({
+      card,
+      name: card.dataset.testName,
+      grades: JSON.parse(card.dataset.grades ?? '[]') as number[],
+      expected: Number(card.dataset.expected),
+      detail: card.querySelector<HTMLElement>('[data-test-detail]')!,
+    }));
+
+    function selectedSolution() {
+      return lesson.querySelector<HTMLInputElement>('input[name="aprobados"]:checked')?.value;
+    }
+
+    function updateSolution() {
+      const solution = selectedSolution();
+      samples.forEach(sample => { sample.hidden = sample.dataset.lessonCode !== solution; });
+      cases.forEach(({ card, detail, expected }) => {
+        delete card.dataset.result;
+        detail.textContent = `Esperado: ${expected}`;
+      });
+      score.textContent = '';
+      announcement.textContent = '';
+    }
+
+    choices.addEventListener('change', updateSolution);
+    lesson.addEventListener('submit', event => {
+      event.preventDefault();
+      const solution = selectedSolution();
+      const reports = cases.map(({ card, name, grades, expected, detail }) => {
+        const assertionFailed = solution === 'a' && grades.length === 0;
+        const received = assertionFailed ? 'AssertionError' : grades.filter(grade => grade >= 11).length;
+        const passed = received === expected;
+        card.dataset.result = passed ? 'pass' : 'fail';
+        detail.textContent = passed ? `Correcto · ${received}` : `Falló · se esperaba ${expected}, pero ocurrió ${received}`;
+        return { passed, message: `${name}: ${detail.textContent}` };
+      });
+      const passed = reports.filter(report => report.passed).length;
+      score.textContent = `${passed}/${cases.length}`;
+      announcement.textContent = `${passed} de ${cases.length} pruebas superadas. ${reports.map(report => report.message).join('. ')}`;
+    });
+    updateSolution();
+    choices.hidden = false;
+    run.hidden = false;
+  });
+</script>
+
+<style>
+  .classroom {
+    --night: #1a1b26;
+    --panel: #20243a;
+    --lesson-line: #4a547b;
+    --lesson-text: #dce3ff;
+    --lesson-muted: #b6c0e5;
+    --lesson-blue: #a6bbff;
+    --lesson-pad: clamp(.62rem, 1.6vw, 1.15rem);
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #485478;
+    border-radius: .52rem;
+    background: var(--night);
+    color: var(--lesson-text);
+    box-shadow: 0 .25rem 0 #393f60, 0 .55rem 1.25rem #1a1b2626;
+    font: 400 .93rem/1.4 var(--font-body);
+  }
+  .classroom-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .25rem .7rem;
+    padding: .62rem var(--lesson-pad);
+    border-bottom: 1px solid var(--lesson-line);
+    background: #161826;
+  }
+  .classroom-top strong { font: 700 1rem/1.2 var(--font-display); }
+  .classroom-top span { color: var(--lesson-muted); font: 500 .65rem/1.3 var(--font-outlier); }
+  .lesson-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .55rem;
+    padding: .8rem var(--lesson-pad);
+    border-bottom: 1px solid var(--lesson-line);
+    background:
+      radial-gradient(#b5b7ec3b 1px, transparent 1px) 0 0 / 8px 8px,
+      linear-gradient(110deg, #262d52, #372f56 100%);
+  }
+  .lesson-subject { color: #ddd0ff; font: 500 .7rem/1.25 var(--font-outlier); }
+  .lesson-intro h4 { margin: .18rem 0 .28rem; color: #f3efff; font: 700 clamp(1.12rem, 2.1vw, 1.65rem)/1.1 var(--font-display); letter-spacing: -.04em; }
+  .lesson-intro p:last-child { color: #e3e2f5; font-size: .88rem; }
+  .lesson-book {
+    flex: 0 0 clamp(2.5rem, 5.25vw, 4.1rem);
+    width: clamp(2.5rem, 5.25vw, 4.1rem);
+    aspect-ratio: 7 / 6;
+    position: relative;
+    isolation: isolate;
+    filter: drop-shadow(0 4px #17172a);
+  }
+  .lesson-book::before,
+  .lesson-book::after { content: ''; position: absolute; }
+  .lesson-book::before {
+    inset: 0;
+    clip-path: polygon(0 20%, 10% 20%, 10% 8%, 39% 8%, 39% 17%, 50% 17%, 50% 10%, 87% 10%, 87% 20%, 100% 20%, 100% 87%, 62% 87%, 62% 96%, 40% 96%, 40% 87%, 0 87%);
+    background: linear-gradient(90deg, #7e93dd 0 49%, #596bb5 49%);
+  }
+  .lesson-book::after {
+    inset: 6% 8% 12%;
+    clip-path: polygon(0 0, 35% 0, 35% 10%, 50% 10%, 50% 12%, 64% 12%, 64% 3%, 100% 3%, 100% 89%, 64% 89%, 64% 96%, 50% 96%, 50% 100%, 35% 100%, 35% 87%, 0 87%);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 5px, #534c8955 5px 7px) center / 79% 52% no-repeat,
+      linear-gradient(90deg, #dad5ff 0 46%, #9d8cda 46% 52%, #bdb2f2 52%);
+  }
+  .lesson-workspace { padding: .65rem var(--lesson-pad) .75rem; }
+  .lesson-choices { display: flex; gap: .35rem; margin: 0 0 .48rem; padding: 0; min-inline-size: 0; border: 0; }
+  .solution-choice { position: relative; display: block; cursor: pointer; min-width: 0; }
+  .solution-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .solution-choice span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: .24rem clamp(.47rem, 1vw, .74rem);
+    border: 1px solid var(--lesson-line);
+    border-radius: .25rem;
+    color: var(--lesson-muted);
+    font: 500 .8rem/1.15 var(--font-body);
+  }
+  .solution-choice input:checked + span { background: #353b60; color: #f2efff; border-color: #a6bbff; }
+  .solution-choice:hover span { color: #f2efff; border-color: #8897c5; }
+  .solution-choice input:focus-visible + span, .lesson-results button:focus-visible { outline: 2px solid #ddcdff; outline-offset: 2px; }
+  .lesson-code { min-height: 6.15rem; padding: .42rem .58rem; border: 1px solid #3f4867; border-radius: .28rem; background: #151829; }
+  .lesson-code pre { margin: 0; overflow: auto; font: 500 clamp(.67rem, 1.35vw, .78rem)/1.36 var(--font-outlier); }
+  .lesson-code code { color: #c8d2f6; font: inherit; }
+  .lesson-results { padding: .62rem var(--lesson-pad) .8rem; border-top: 1px solid var(--lesson-line); background: var(--panel); }
+  .lesson-results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .37rem .55rem; margin-bottom: .52rem; }
+  .lesson-results-head h5 { margin: 0; font: 700 .9rem/1.15 var(--font-display); }
+  .lesson-score { display: inline-block; width: 3ch; margin-inline-start: .28rem; color: var(--lesson-blue); font: 500 .67rem/1.2 var(--font-outlier); }
+  .lesson-results button {
+    min-height: 44px;
+    cursor: pointer;
+    padding: .34rem .65rem;
+    border: 1px solid #becbff;
+    border-radius: .26rem;
+    background: var(--lesson-blue);
+    color: #1b2340;
+    font: 700 .81rem/1.2 var(--font-display);
+  }
+  .lesson-results button:hover { background: #becbff; }
+  .test-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .45rem; margin: 0; padding: 0; list-style: none; }
+  .test-card { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: .2rem .4rem; padding: .42rem .5rem .45rem; background: #191d30; border: 1px solid #414967; border-left: 3px solid #6473a5; border-radius: .2rem; }
+  .test-card strong { font: 700 .79rem/1.3 var(--font-display); }
+  .test-card code, .test-detail { color: var(--lesson-muted); font: 500 .66rem/1.4 var(--font-outlier); }
+  .test-detail { grid-column: 1/-1; overflow-wrap: anywhere; }
+  .test-card[data-result='pass'] { border-left-color: #9ece6a; }
+  .test-card[data-result='pass'] .test-detail { color: #b9e28d; }
+  .test-card[data-result='fail'] { border-left-color: #f7768e; }
+  .test-card[data-result='fail'] .test-detail { color: #ffacb5; }
+</style>

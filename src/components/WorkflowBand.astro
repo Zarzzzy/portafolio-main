@@ -1,0 +1,486 @@
+---
+import { workflowSteps } from '../data/workflow';
+import workshop from '../assets/flujo-banco.png';
+import pets from '../assets/flujo-mascotas.png';
+import loft from '../assets/flujo-repisa.png';
+---
+
+<section class="memimo-lab" id="flujo" aria-labelledby="flujo-titulo" data-process style={`--loft: url("${loft.src}")`}>
+  <div class="container">
+    <header class="lab-head" data-scroll-reveal>
+      <div>
+        <p class="lab-byline">Mi proceso con IA</p>
+        <h2 id="flujo-titulo">Del mostrador <em>al servidor.</em></h2>
+      </div>
+      <p>Una venta de ejemplo en la Heladería Memimo, desde la primera regla del negocio hasta la comprobación final.</p>
+    </header>
+
+    <div class="lab-controls" data-step-controls hidden>
+      <div class="lab-steps" role="group" aria-label="Seleccionar etapa del proceso">
+        {workflowSteps.map((step, index) => (
+          <button type="button" data-step aria-controls={`flujo-${step.id}`} aria-pressed={index === 0}>
+            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{step.label}
+          </button>
+        ))}
+      </div>
+      <select aria-label="Etapa del proceso" data-step-select>
+        {workflowSteps.map((step, i) => <option value={i}>{i + 1}. {step.label}</option>)}
+      </select>
+      <div class="lab-pager" aria-label="Recorrer las etapas">
+        <button type="button" data-prev aria-label="Etapa anterior">←</button>
+        <button type="button" data-next aria-label="Etapa siguiente">→</button>
+      </div>
+      <span class="visually-hidden" aria-live="polite" data-step-status></span>
+    </div>
+
+    <div class="lab-playbench" data-playbench data-scroll-reveal="bench" style={`--pets: url("${pets.src}")`}>
+      <div class="lab-panorama" aria-hidden="true">
+        <img src={workshop.src} alt="" width={workshop.width} height={workshop.height} loading="lazy" decoding="async" />
+        <span class="lab-lamp"></span>
+        <span class="lab-pet lab-buddy"></span>
+        <span class="lab-pet lab-antigravity"></span>
+        <span class="lab-pet lab-codex"></span>
+        <span class="lab-note"></span>
+      </div>
+      <button class="lab-motion" type="button" data-bench-motion hidden>
+        <span aria-hidden="true">Ⅱ</span>
+      </button>
+    </div>
+
+    <div class="lab-stages" data-scroll-reveal>
+      {workflowSteps.map((step, index) => (
+        <article class="lab-panel" id={`flujo-${step.id}`} aria-labelledby={`flujo-titulo-${step.id}`} data-step-panel>
+          <div class="lab-copy">
+            <p class="lab-index">Etapa {String(index + 1).padStart(2, '0')} / 05</p>
+            <h3 id={`flujo-titulo-${step.id}`}>{step.title}</h3>
+            <p class="lab-summary">{step.summary}</p>
+            <dl>
+              <div><dt>Mi decisión</dt><dd>{step.decision}</dd></div>
+              <div><dt>Con la IA</dt><dd>{step.assistance}</dd></div>
+            </dl>
+          </div>
+          <div class="lab-desk">
+            {step.id === 'analisis' && (
+              <figure class="lab-paper">
+                <figcaption>Heladería Memimo <small>Venta de muestra</small></figcaption>
+                <strong class="lab-product">Helado de fresa</strong>
+                <dl class="lab-receipt"><div><dt>En mostrador</dt><dd>1 unidad</dd></div><div><dt>Venta</dt><dd>−1 unidad</dd></div><div><dt>Stock final</dt><dd>0 unidades</dd></div></dl>
+              </figure>
+            )}
+            {step.id === 'interfaz' && (
+              <figure class="lab-screen">
+                <figcaption>Pantalla de caja <small>Boceto</small></figcaption>
+                <div class="lab-wire"><span class="lab-scoop" aria-hidden="true"></span><strong>Fresa</strong><span>Stock · 1</span></div>
+                <div class="lab-result"><span>Cantidad elegida</span><strong>1 unidad</strong></div>
+              </figure>
+            )}
+            {step.id === 'datos' && (
+              <figure class="lab-screen">
+                <figcaption>Modelo de inventario <small>Esquema de ejemplo</small></figcaption>
+                <div class="lab-record"><b>Producto</b><span>Fresa · ID 01</span></div>
+                <div class="lab-record"><b>Venta</b><span>Producto 01 · Cantidad 1</span></div>
+                <div class="lab-record"><b>Movimiento</b><span>Salida · −1 unidad</span></div>
+              </figure>
+            )}
+            {step.id === 'pruebas' && (
+              <figure class="lab-screen">
+                <figcaption>Prueba de existencias <small>Resultados esperados</small></figcaption>
+                <table><thead><tr><th>Intento</th><th>Stock</th><th>Venta</th></tr></thead>
+                <tbody><tr><td>Primero</td><td>1</td><td>Aceptada</td></tr><tr><td>Segundo</td><td>0</td><td>Rechazada</td></tr></tbody></table>
+              </figure>
+            )}
+            {step.id === 'despliegue' && (
+              <figure class="lab-paper">
+                <figcaption>Control de cierre <small>Lista de comprobación</small></figcaption>
+                <ol class="lab-checklist"><li>Revisar la venta registrada.</li><li>Contrastar el stock final.</li><li>Comprobar el total del día.</li></ol>
+              </figure>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const process = document.querySelector<HTMLElement>('[data-process]');
+  if (process) {
+    const panels = Array.from(process.querySelectorAll<HTMLElement>('[data-step-panel]'));
+    const buttons = Array.from(process.querySelectorAll<HTMLButtonElement>('[data-step]'));
+    const controls = process.querySelector<HTMLElement>('[data-step-controls]')!;
+    const select = process.querySelector<HTMLSelectElement>('[data-step-select]')!;
+    const previous = process.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = process.querySelector<HTMLButtonElement>('[data-next]')!;
+    const status = process.querySelector<HTMLElement>('[data-step-status]')!;
+    let active = 0;
+
+    function showStep(index: number) {
+      const selected = (index + panels.length) % panels.length;
+      if (selected === active && !controls.hidden) return;
+
+      const changed = selected !== active;
+      active = selected;
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === active)));
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== active;
+        panel.toggleAttribute('data-step-enter', changed && i === active);
+      });
+      select.selectedIndex = active;
+      previous.setAttribute('aria-label', active === 0 ? 'Ir a la última etapa' : 'Etapa anterior');
+      next.setAttribute('aria-label', active === panels.length - 1 ? 'Volver a la primera etapa' : 'Etapa siguiente');
+      status.textContent = select.options[active].text;
+    }
+
+    buttons.forEach((button, i) => button.addEventListener('click', () => showStep(i)));
+    select.addEventListener('change', () => showStep(select.selectedIndex));
+    previous.addEventListener('click', () => showStep(active - 1));
+    next.addEventListener('click', () => showStep(active + 1));
+    showStep(0);
+    controls.hidden = false;
+  }
+
+  function animateWorkbench(workbench: HTMLElement) {
+    const motion = workbench.querySelector<HTMLButtonElement>('[data-bench-motion]');
+    const motionIcon = motion?.querySelector('span');
+    if (!motion || !motionIcon || !('IntersectionObserver' in window)) return;
+
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const header = document.querySelector<HTMLElement>('.masthead');
+    const moments = [
+      { name: 'siesta', duration: 2900 },
+      { name: 'papel', duration: 1800 },
+      { name: 'laptop', duration: 2800 },
+    ];
+    let viewportObserver: IntersectionObserver | undefined;
+    let moment = 0;
+    let timer: number | undefined;
+    let inView = false;
+    let paused = false;
+
+    const updatePlayback = (rest = 1300) => {
+      window.clearTimeout(timer);
+      delete workbench.dataset.moment;
+      const action = paused ? 'Reproducir animación del banco' : 'Pausar animación del banco';
+      motion.setAttribute('aria-label', action);
+      motion.title = action;
+      motionIcon.textContent = paused ? '▶' : 'Ⅱ';
+      motion.hidden = reduceMotion.matches;
+      const play = inView && !paused && !document.hidden && !reduceMotion.matches;
+      workbench.toggleAttribute('data-lamp-lit', play);
+      workbench.toggleAttribute('data-lamp-paused', paused);
+      if (!play) return;
+
+      timer = window.setTimeout(() => {
+        const current = moments[moment];
+        workbench.dataset.moment = current.name;
+        moment = (moment + 1) % moments.length;
+        timer = window.setTimeout(() => updatePlayback(3000), current.duration);
+      }, rest);
+    };
+
+    function observeWorkbench() {
+      const topInset = header?.offsetHeight ?? 0;
+      const availableHeight = document.documentElement.clientHeight - topInset;
+      const benchHeight = workbench.offsetHeight;
+      viewportObserver?.disconnect();
+      viewportObserver = undefined;
+
+      if (availableHeight <= 0 || benchHeight === 0) {
+        inView = false;
+        updatePlayback();
+        return;
+      }
+
+      // Use the visible space as the reference when the panorama is taller than the viewport.
+      const attainableRatio = Math.min(1, availableHeight / benchHeight);
+      const enterAt = attainableRatio * .88;
+      const leaveAt = attainableRatio * .45;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (observer !== viewportObserver) return;
+        const visible = entry.isIntersecting && entry.intersectionRatio >= (inView ? leaveAt : enterAt);
+        if (visible === inView) return;
+        inView = visible;
+        updatePlayback();
+      }, { rootMargin: `-${topInset}px 0px 0px`, threshold: [leaveAt, enterAt] });
+      viewportObserver = observer;
+      observer.observe(workbench);
+    }
+
+    motion.addEventListener('click', () => {
+      paused = !paused;
+      updatePlayback();
+    });
+    document.addEventListener('visibilitychange', () => updatePlayback());
+    reduceMotion.addEventListener('change', () => updatePlayback());
+    window.addEventListener('resize', observeWorkbench, { passive: true });
+    workbench.setAttribute('data-bench-ready', '');
+    observeWorkbench();
+    updatePlayback();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-playbench]').forEach(animateWorkbench);
+</script>
+
+<style>
+  .memimo-lab {
+    --pine: var(--color-forest);
+    --cream: var(--color-paper);
+    --sage: #bacdbf;
+    --amber: var(--light-amber);
+    --line: #52665a;
+    background: var(--pine);
+    color: var(--cream);
+    padding-block: clamp(3rem, 6vw, 6rem);
+    position: relative;
+    isolation: isolate;
+  }
+  .memimo-lab::before {
+    content:'';
+    pointer-events:none;
+    position:absolute;
+    z-index:-1;
+    inset:0 0 auto 0;
+    height:clamp(11rem,24vw,18rem);
+    background:
+      linear-gradient(180deg, transparent 14%, var(--pine) 100%),
+      var(--loft) right top / auto 100% no-repeat,
+      radial-gradient(ellipse at 83% 4%,#364b39,transparent 69%);
+    image-rendering:pixelated;
+  }
+  .lab-head {display:grid; gap:1.2rem; align-items:end; margin-bottom:clamp(1.6rem,3vw,3rem)}
+  .lab-byline,.lab-index {font:500 .77rem/1.5 var(--font-outlier);color:var(--sage)}
+  .lab-head h2 {font:700 clamp(2.6rem,5vw,5rem)/.98 var(--font-display);letter-spacing:-.062em;max-width:14ch;margin-top:.65rem}
+  .lab-head h2 em {color:var(--amber);font:italic 400 1.09em/1 Georgia,serif;letter-spacing:-.055em;white-space:nowrap}
+  .lab-head > p,.lab-summary,.lab-copy dd {color:#d2ded4;font-family:var(--font-body);line-height:1.52}
+  .lab-head > p {max-width:37ch}
+  .lab-controls {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-block:1px solid var(--line);padding-block:.6rem}
+  .lab-controls[hidden], .lab-panel[hidden] {display:none}
+  .lab-steps {display:none}
+  .lab-controls select,.lab-controls button {background:transparent;color:var(--cream);font:500 .875rem/1.25 var(--font-body);border:1px solid transparent;border-radius:4px;cursor:pointer;min-height:44px}
+  .lab-controls select {background:#20392e;border-color:#617868;padding:.55rem .65rem;min-width:8em;flex:1;max-width:17em}
+  .lab-controls :focus-visible {outline:2px solid var(--amber);outline-offset:2px}
+  .lab-controls button:hover {background:#294639}
+  .lab-steps button[aria-pressed='true'] {background:var(--cream);color:var(--pine)}
+  .lab-steps button span {font:500 .71rem/1 var(--font-outlier);opacity:.82;margin-right:.5rem}
+  .lab-pager {display:flex;gap:6px}
+  .lab-pager button {width:44px;border-color:#687d6e;font-size:1.1rem}
+  .lab-playbench {
+    position:relative;
+    overflow:hidden;
+    margin-top:clamp(.7rem,1.3vw,1.25rem);
+    background:#1e3328;
+    border:1px solid #3b5240;
+    border-bottom-color:#696348;
+    border-radius:5px;
+  }
+  .lab-panorama {
+    position:relative;
+    width:max(100%,29rem);
+    left:50%;
+    transform:translateX(-50%);
+  }
+  .lab-panorama img {
+    display:block;
+    width:100%;
+    height:auto;
+    aspect-ratio:384 / 76;
+    image-rendering:pixelated;
+  }
+  .lab-lamp {
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    opacity:.82;
+  }
+  .lab-lamp::before,.lab-lamp::after {content:'';position:absolute}
+  /* The stepped edges follow the light cone painted in flujo-banco.png. */
+  .lab-lamp::before {
+    left:69%;
+    top:40.8%;
+    width:17.7%;
+    height:44.7%;
+    background:linear-gradient(#ffcb7966 0 29%,#ffd48f4a 29% 60%,#ffdc9d36 60% 88%,#ffe1a55b 88% 100%);
+    clip-path:polygon(
+      40% 0, 69% 0, 69% 12%, 74% 12%, 74% 26%, 80% 26%, 80% 42%,
+      86% 42%, 86% 58%, 92% 58%, 92% 74%, 98% 74%, 98% 88%, 100% 88%,
+      100% 100%, 0 100%, 0 88%, 6% 88%, 6% 74%, 12% 74%, 12% 58%,
+      19% 58%, 19% 42%, 26% 42%, 26% 26%, 33% 26%, 33% 12%, 40% 12%
+    );
+  }
+  .lab-lamp::after {
+    left:76.1%;
+    top:38.2%;
+    width:4.95%;
+    height:2.65%;
+    background:#ffe9b7;
+  }
+  .lab-pet {
+    position:absolute;
+    width:10.4167%;
+    aspect-ratio:40 / 38;
+    bottom:16%;
+    background-image:var(--pets);
+    background-size:300% 300%;
+    background-repeat:no-repeat;
+    background-position:var(--pose,0%) var(--row,0%);
+    image-rendering:pixelated;
+  }
+  .lab-buddy {left:22.5%}
+  .lab-antigravity {left:45%;--row:50%}
+  .lab-codex {left:66%;--row:100%}
+  .lab-note {
+    position:absolute;
+    bottom:53%;
+    left:51%;
+    width:1.75%;
+    aspect-ratio:4 / 5;
+    opacity:0;
+    background:#f0ddb0;
+    border:1px solid #8d8059;
+    box-shadow:2px 2px 0 #172d22;
+  }
+  .lab-note::after {
+    content:'';
+    position:absolute;
+    inset:15% 20% 18%;
+    background:repeating-linear-gradient(180deg,#8d7b58 0 14%,transparent 14% 41%);
+  }
+  .lab-motion {
+    position:absolute;
+    right:.35rem;
+    top:.35rem;
+    min-width:44px;
+    min-height:44px;
+    padding:0;
+    display:grid;
+    place-items:start end;
+    background:transparent;
+    border:0;
+    color:var(--cream);
+    cursor:pointer;
+  }
+  .lab-motion span {
+    display:grid;
+    place-items:center;
+    width:28px;
+    height:28px;
+    background:#132720e6;
+    border:1px solid #749078;
+    border-radius:3px;
+  }
+  .lab-motion:hover span {background:#2c4636}
+  .lab-motion:focus-visible {outline:2px solid var(--amber);outline-offset:2px}
+  @media(prefers-reduced-motion:no-preference) {
+    .lab-playbench[data-bench-ready] .lab-panorama::after {
+      content:'';
+      position:absolute;
+      inset:0;
+      background:#081a12;
+      opacity:.23;
+      pointer-events:none;
+      transition:opacity 525ms steps(3,end);
+    }
+    .lab-playbench[data-bench-ready] .lab-lamp {opacity:.2}
+    .lab-playbench:is([data-lamp-paused],[data-lamp-lit]) .lab-panorama::after {opacity:0}
+    .lab-playbench[data-lamp-paused] .lab-lamp {opacity:.82}
+    .lab-playbench[data-lamp-lit] .lab-lamp {animation:lamp-on 650ms steps(1,end) both}
+    @keyframes lamp-on {
+      0% {opacity:.2}
+      24% {opacity:.41}
+      52% {opacity:.65}
+      76%,100% {opacity:.82}
+    }
+    .lab-playbench[data-moment='siesta'] .lab-buddy {animation:buddy-doze 2.9s steps(1,end) both}
+    .lab-playbench[data-moment='siesta'] .lab-antigravity {--pose:100%}
+    .lab-playbench[data-moment='papel'] .lab-antigravity {--pose:50%;animation:small-lift 1.7s steps(12,end) both}
+    .lab-playbench[data-moment='papel'] .lab-note {animation:note-flight 1.22s steps(25,end) .22s both}
+    .lab-playbench[data-moment='papel'] .lab-codex {animation:catch-note 1.7s steps(1,end) both}
+    .lab-playbench[data-moment='laptop'] .lab-codex {animation:open-laptop 2.75s steps(1,end) both}
+    .lab-playbench[data-moment='laptop'] .lab-codex::after {
+      content:'';
+      position:absolute;
+      left:81%;
+      top:76%;
+      width:6%;
+      height:5%;
+      background:#eac88f;
+      animation:laptop-cursor 2.75s steps(1,end) both;
+    }
+    .lab-playbench[data-moment='laptop'] .lab-buddy {--pose:100%}
+    @keyframes buddy-doze {
+      0% {background-position:0% 0%}
+      15%,87% {background-position:50% 0%}
+      92%,100% {background-position:0% 0%}
+    }
+    @keyframes small-lift {
+      0%,100% {transform:translateY(0)}
+      33%,63% {transform:translateY(-15%)}
+    }
+    @keyframes note-flight {
+      0% {left:51%;bottom:51%;opacity:0}
+      12% {left:52%;bottom:66%;opacity:1}
+      51% {left:60%;bottom:74%;opacity:1}
+      85% {left:69%;bottom:56%;opacity:1}
+      95%,100% {left:70%;bottom:40%;opacity:0}
+    }
+    @keyframes catch-note {
+      0%,100% {background-position:0% 100%}
+      71%,86% {background-position:50% 100%}
+    }
+    @keyframes open-laptop {
+      0%,100% {background-position:0% 100%}
+      10%,92% {background-position:50% 100%}
+      23%,67% {background-position:100% 100%}
+    }
+    @keyframes laptop-cursor {
+      0%,38%,67%,100% {opacity:0}
+      23%,49% {opacity:1}
+    }
+  }
+  .lab-panel {padding-top:clamp(1.6rem,3.3vw,3.2rem);display:grid;gap:clamp(1.35rem,4vw,5rem);align-items:center}
+  .lab-panel + .lab-panel:not([hidden]) {padding-bottom:.25rem}
+  .lab-copy h3 {font:700 clamp(1.7rem,3vw,2.7rem)/1.08 var(--font-display);letter-spacing:-.046em;margin:.42rem 0 .7rem}
+  .lab-summary {max-width:45ch}
+  .lab-copy dl {display:grid;gap:.8rem;margin:1rem 0 0}
+  .lab-copy dl > div {display:grid;grid-template-columns:5.1rem 1fr;align-items:start;gap:.5rem}
+  .lab-copy dt {color:var(--amber);font:500 .76rem/1.6 var(--font-outlier)}
+  .lab-copy dd {margin:0;font-size:.94rem;max-width:48ch}
+  .lab-desk {background:linear-gradient(135deg,#253e31,#334b3c 44%,#223a31);border:1px solid #526954;border-bottom:3px solid #635d42;border-radius:7px;min-height:16.5rem;display:grid;place-items:center;padding:clamp(1.1rem,3vw,2.35rem)}
+  .lab-paper,.lab-screen {width:min(100%,23rem);margin:0;padding:clamp(1rem,2.3vw,1.65rem);font:500 .79rem/1.5 var(--font-outlier);box-shadow:0 4px 0 #10271f75}
+  .lab-paper {background:#f4e8d1;color:#2a362b;transform:rotate(-1deg);border-bottom:4px dotted #254236}
+  .lab-screen {background:#162d24;color:#edf1db;border:2px solid #879a85;border-radius:6px}
+  .lab-desk figcaption {display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding-bottom:.8rem;border-bottom:1px dashed currentColor;font:700 1.03rem/1.2 var(--font-display)}
+  .lab-desk small {font:400 .7rem/1.4 var(--font-outlier)}
+  .lab-product {font:700 1.45rem/1.15 var(--font-display);display:block;margin:.95rem 0}
+  .lab-receipt {margin:0}
+  .lab-receipt div,.lab-result,.lab-record {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.35rem .7rem;padding:.22rem 0}
+  .lab-receipt dd {margin:0}
+  .lab-receipt div:last-child {border-top:1px dashed #7a8072;margin-top:.55rem;padding-top:.55rem;font-weight:700}
+  .lab-wire {display:flex;align-items:center;gap:.65rem;padding:1.2rem 0}
+  .lab-wire > strong {font:700 1.3rem/1.1 var(--font-display)}
+  .lab-wire > span:last-child {margin-left:auto}
+  .lab-scoop {width:1.3rem;height:1.85rem;display:block;background:linear-gradient(#ffb5a2 0 40%,#ea9582 40% 56%,#f8cf8c 56% 74%,#cba46c 74%);clip-path:polygon(15% 0,80% 0,80% 12%,100% 12%,100% 54%,84% 54%,84% 66%,68% 66%,68% 86%,55% 86%,55% 100%,40% 100%,40% 86%,28% 86%,28% 66%,14% 66%,14% 54%,0 54%,0 12%,15% 12%)}
+  .lab-result,.lab-record {border-top:1px solid #526b59;padding-block:.6rem}
+  .lab-record:first-of-type {border:0}
+  .lab-record b,.lab-result strong {color:var(--amber)}
+  .lab-desk table {width:100%;text-align:left;border-collapse:collapse;margin-top:.7rem}
+  .lab-desk th,.lab-desk td {padding:.42rem .2rem;border-bottom:1px solid #415b48}
+  .lab-desk th {color:var(--amber)}
+  .lab-checklist {padding-left:1.2rem;margin:.9rem 0 0}
+  .lab-checklist li {padding:.3rem 0}
+  @media(max-width:24rem) {
+    .lab-panorama {left:calc(50% - .8rem)}
+  }
+  @media(min-width:48rem) {
+    .lab-head {grid-template-columns:1.25fr .75fr}
+    .lab-panel {grid-template-columns:1fr 1fr}
+    .lab-desk {min-height:19rem}
+    .lab-steps {display:flex;gap:3px;flex-wrap:wrap}
+    .lab-steps button {padding:.6rem clamp(.55rem,1.1vw,1.1rem)}
+    .lab-controls select {display:none}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .lab-panel[data-step-enter] .lab-desk {animation:paper-in 240ms ease-out}
+    @keyframes paper-in {from{transform:translateY(7px);opacity:.84} to{transform:translateY(0);opacity:1}}
+  }
+</style>

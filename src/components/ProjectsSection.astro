@@ -1,0 +1,357 @@
+---
+import { projects } from '../data/projects';
+import mimeSprites from '../assets/memimo-mimo.png';
+import projectSketches from '../assets/project-sketches.png';
+import TwoesCodeLesson from './TwoesCodeLesson.astro';
+
+const invoiceSteps = ['Borrador', 'Validación', 'Respuesta'];
+const initialProject = projects.find(project => project.featured) ?? projects[0];
+const initialStock = 6;
+
+---
+
+<section id="proyectos" class="project-gallery" aria-labelledby="proyectos-titulo">
+  <div class="container">
+    <header class="gallery-head" data-scroll-reveal="heading">
+      <h2 id="proyectos-titulo">Proyectos</h2>
+      <div class="case-picker" role="group" aria-label="Elegir proyecto" data-case-controls>
+        {projects.map(project => (
+          <button type="button" data-choose-case={project.id} aria-controls={project.id} aria-pressed={project.id === initialProject?.id}>
+            {project.shortTitle ?? project.title}
+          </button>
+        ))}
+      </div>
+    </header>
+
+    {projects.map(project => (
+      <article id={project.id} class="project-case" data-case data-scroll-reveal="project" aria-label={project.title}>
+        <div class="case-story">
+          <p class="status" data-lab={project.demo === 'factura' ? 'true' : undefined}>
+            <span class="case-static">{project.title} · </span>{project.status}
+          </p>
+          <h3>{project.headline ?? project.title}</h3>
+          <p class="case-copy">{project.summary} {project.role}</p>
+          <ul class="case-tags" aria-label={`Tecnologías de ${project.title}`}>
+            {project.tags.map(tag => <li>{tag}</li>)}
+          </ul>
+          {project.href && (
+            <a class="case-link" href={project.href} target="_blank" rel="noopener noreferrer">{project.linkLabel ?? project.title} <span aria-hidden="true">↗</span></a>
+          )}
+          {project.processHref && (
+            <a class="case-link" href={project.processHref}>Ver el proceso <span aria-hidden="true">↓</span></a>
+          )}
+        </div>
+
+        {project.demo && <div class="case-bench" data-bench={project.demo}>
+          <div class="bench-plan" aria-hidden="true" style={`--bench-drawings: url(${projectSketches.src})`}>
+            <span class="bench-scale"></span>
+            <span class="bench-drawing"></span>
+          </div>
+          {project.demo === 'aula' && <TwoesCodeLesson />}
+
+          {project.demo === 'inventario' && (
+            <div class="demo stock-demo" data-stock-demo data-initial-stock={initialStock}>
+              <div class="demo-head stock-head"><strong>Memimo</strong><span>Caja de muestra</span></div>
+              <div class="stock-body">
+                <div class="mime-scene" aria-hidden="true">
+                  <span class="mime" data-mime style={`--mime-sprites: url(${mimeSprites.src})`}></span>
+                </div>
+                <div class="stock-ticket">
+                  <span class="ticket-label" data-ticket>Ticket de muestra</span>
+                  <strong>Helado de fresa</strong>
+                  <output aria-live="polite">{initialStock} disponibles · 0 vendidos</output>
+                </div>
+              </div>
+              <div class="demo-foot stock-actions" data-case-controls>
+                <button class="demo-action" type="button" data-sell>Registrar venta</button>
+                <button class="demo-reset" type="button" data-reset hidden>Reiniciar</button>
+              </div>
+            </div>
+          )}
+
+          {project.demo === 'factura' && (
+            <div class="demo invoice" data-invoice-demo>
+              <div class="demo-head invoice-head"><strong>Comprobante de muestra</strong><span>Simulación local</span></div>
+              <ol class="invoice-steps" aria-label="Etapas del comprobante">
+                {invoiceSteps.map((step, index) => <li aria-current={index === 0 ? 'step' : undefined}>{step}</li>)}
+              </ol>
+              <dl class="invoice-details">
+                <div><dt>Referencia</dt><dd>DEMO-01</dd></div>
+                <div><dt>Fecha de emisión</dt><dd data-invoice-date>Pendiente</dd></div>
+              </dl>
+              <div class="demo-foot invoice-actions">
+                <button class="demo-action" type="button" data-case-controls>Validar comprobante</button>
+                <output aria-live="polite">Borrador · falta la fecha</output>
+              </div>
+            </div>
+          )}
+        </div>}
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('.project-gallery');
+  if (gallery) {
+    const choices = [...gallery.querySelectorAll<HTMLButtonElement>('[data-choose-case]')];
+    const cases = [...gallery.querySelectorAll<HTMLElement>('[data-case]')];
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let paperSlide: Animation | undefined;
+
+    function selectCase(choice: HTMLButtonElement, animate = false) {
+      const changed = choice.getAttribute('aria-pressed') !== 'true';
+      if (changed) paperSlide?.cancel();
+      choices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
+      cases.forEach(panel => {
+        panel.hidden = panel.id !== choice.dataset.chooseCase;
+        if (panel.hidden || !changed) return;
+
+        if (animate && !motion.matches && !document.hidden) {
+          const demo = panel.querySelector<HTMLElement>('.demo');
+          paperSlide = demo?.animate?.([
+            { opacity: .72, transform: 'translate(-.75rem, .3rem)' },
+            { opacity: 1, transform: 'none' },
+          ], { duration: 310, easing: 'cubic-bezier(.2, .75, .25, 1)' });
+        }
+        panel.dispatchEvent(new Event('project:shown'));
+      });
+    }
+
+    function selectFromHash() {
+      const choice = choices.find(button => button.dataset.chooseCase === location.hash.slice(1));
+      if (choice) selectCase(choice);
+      return Boolean(choice);
+    }
+
+    choices.forEach(button => button.addEventListener('click', () => selectCase(button, true)));
+    motion.addEventListener('change', () => { if (motion.matches) paperSlide?.cancel(); });
+    const initial = choices.find(button => button.getAttribute('aria-pressed') === 'true') ?? choices[0];
+
+    gallery.querySelectorAll<HTMLElement>('[data-stock-demo]').forEach(demo => {
+      const result = demo.querySelector<HTMLOutputElement>('output')!;
+      const ticket = demo.querySelector<HTMLElement>('[data-ticket]')!;
+      const mime = demo.querySelector<HTMLElement>('[data-mime]')!;
+      const sale = demo.querySelector<HTMLButtonElement>('[data-sell]')!;
+      const reset = demo.querySelector<HTMLButtonElement>('[data-reset]')!;
+      const capacity = Number(demo.dataset.initialStock);
+      let sold = 0;
+      let gesture: Animation | undefined;
+
+      function updateStock() {
+        const stock = capacity - sold;
+        const soldOut = stock === 0;
+        ticket.textContent = sold ? `Ticket ${String(sold).padStart(2, '0')} · 1 unidad` : 'Ticket de muestra';
+        const availability = soldOut ? 'Agotado' : `${stock} ${stock === 1 ? 'disponible' : 'disponibles'}`;
+        result.textContent = `${availability} · ${sold} ${sold === 1 ? 'vendido' : 'vendidos'}`;
+        mime.dataset.soldOut = String(soldOut);
+        sale.disabled = soldOut;
+        reset.hidden = sold === 0;
+      }
+
+      function playGesture(frames: number[], duration: number) {
+        gesture?.cancel();
+        if (motion.matches || document.hidden || !mime.animate) return;
+        gesture = mime.animate(
+          frames.map(frame => ({ backgroundPosition: `${frame}% 50%`, easing: 'steps(1, end)' })),
+          { duration },
+        );
+      }
+
+      demo.closest('[data-case]')?.addEventListener('project:shown', () => {
+        if (!sold) playGesture([0, 25, 0, 25, 0], 850);
+      });
+      motion.addEventListener('change', () => { if (motion.matches) gesture?.cancel(); });
+      sale.addEventListener('click', () => {
+        if (sold >= capacity) return;
+        sold = Math.min(sold + 1, capacity);
+        updateStock();
+        playGesture([0, 50, 75, sale.disabled ? 100 : 0], 530);
+        if (sale.disabled) reset.focus();
+      });
+      reset.addEventListener('click', () => {
+        gesture?.cancel();
+        sold = 0;
+        updateStock();
+        sale.focus();
+      });
+    });
+
+    gallery.querySelectorAll<HTMLElement>('[data-invoice-demo]').forEach(demo => {
+      const steps = [...demo.querySelectorAll('li')];
+      const button = demo.querySelector<HTMLButtonElement>('button')!;
+      const date = demo.querySelector<HTMLElement>('[data-invoice-date]')!;
+      const result = demo.querySelector<HTMLOutputElement>('output')!;
+      const states = [
+        { stage: 0, date: 'Pendiente', status: 'Borrador · falta la fecha', action: 'Validar comprobante' },
+        { stage: 1, date: 'Dato requerido', status: 'Validación · falta la fecha de emisión', action: 'Añadir fecha de muestra' },
+        { stage: 1, date: '15/01/2026', status: 'Validación · datos completos', action: 'Simular respuesta' },
+        { stage: 2, date: '15/01/2026', status: 'Respuesta simulada · aceptado', action: 'Reiniciar ejemplo' },
+      ];
+      let state = 0;
+
+      button.addEventListener('click', () => {
+        state = (state + 1) % states.length;
+        const current = states[state];
+        steps.forEach((item, index) => {
+          if (index === current.stage) item.setAttribute('aria-current', 'step');
+          else item.removeAttribute('aria-current');
+        });
+        date.textContent = current.date;
+        result.textContent = current.status;
+        result.dataset.validated = String(state === 3);
+        result.dataset.missing = String(state === 1);
+        button.textContent = current.action;
+      });
+    });
+
+    if (!selectFromHash() && initial) selectCase(initial);
+    window.addEventListener('hashchange', selectFromHash);
+    gallery.dataset.interactive = '';
+  }
+</script>
+
+<style>
+  .project-gallery {
+    --ink: var(--color-ink);
+    --rule: #c8c2b5;
+    color: var(--ink);
+    background:
+      linear-gradient(90deg, transparent 0 53%, #cbb28e28 53% 100%),
+      linear-gradient(180deg, #efe0c7 0, #f5eddf clamp(13rem, 28vw, 24rem));
+    padding-block: clamp(2.75rem, 5vw, 5rem);
+  }
+
+  .gallery-head, .demo-head, .demo-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+  }
+
+  .gallery-head { border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
+  .gallery-head h2 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.055em; line-height: 1.04; }
+  .case-picker { display: flex; flex-wrap: wrap; gap: .2rem; }
+  .case-picker button { min-height: 44px; padding: .45rem .72rem; background: transparent; color: var(--ink); border: 1px solid transparent; border-radius: 2rem; font: 500 .92rem/1.2 var(--font-body); }
+  .case-picker button[aria-pressed='true'] { background: var(--ink); color: var(--color-paper); }
+  .case-picker button:hover { border-color: var(--rule); }
+  .project-gallery button:not(:disabled), .project-gallery select { cursor: pointer; }
+  .project-gallery :is(button, select, a):focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .project-gallery:not([data-interactive]) [data-case-controls],
+  .project-gallery[data-interactive] .case-static { display: none; }
+
+  .project-case { display: grid; align-items: center; gap: clamp(1.3rem, 4vw, 4.75rem); padding-top: clamp(1.35rem, 3vw, 2.5rem); }
+  .project-case:not([hidden]) + .project-case:not([hidden]) { border-top: 1px solid var(--rule); margin-top: 1.75rem; }
+  .case-story { display: grid; justify-items: start; gap: .7rem; min-width: 0; }
+  .case-story h3 { font-size: clamp(1.65rem, 2.85vw, 2.75rem); line-height: 1.06; letter-spacing: -.045em; }
+  .case-copy { color: #405147; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.55; max-width: 47ch; }
+  .status { display: flex; align-items: center; gap: .5rem; color: #475b4b; font: 500 .8rem/1.3 var(--font-outlier); }
+  .status::before { content: ''; width: 6px; height: 6px; background: #437451; }
+  .status[data-lab]::before { background: #a05d36; }
+  .case-tags { display: flex; flex-wrap: wrap; gap: .5rem .8rem; padding: 0; margin: .15rem 0; list-style: none; color: #586452; font: 500 .78rem/1.5 var(--font-outlier); }
+  .case-tags li + li::before { content: '/'; margin-right: .8rem; color: #777d71; }
+  .case-link { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.75rem; color: #8d3c28; font-weight: 500; text-underline-offset: 4px; }
+
+  .case-bench {
+    --paper-grid: #647b683d;
+    --sketch-x: 0%;
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    padding: clamp(.85rem, 2.35vw, 2rem);
+    border: 1px solid #a89b80;
+    background: #c8b799;
+    box-shadow: 5px 5px #ab987958;
+  }
+  .case-bench::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: .22rem .42rem .45rem .25rem;
+    background:
+      linear-gradient(90deg, transparent calc(100% - 1px), var(--paper-grid) 0) 0 0 / 16px 16px,
+      linear-gradient(0deg, var(--paper-grid) 1px, transparent 0) 0 0 / 16px 16px,
+      #f6e8cd;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 7px) calc(100% - 22px), calc(100% - 7px) calc(100% - 14px), calc(100% - 14px) calc(100% - 14px), calc(100% - 14px) calc(100% - 7px), calc(100% - 22px) calc(100% - 7px), calc(100% - 22px) 100%, 0 100%);
+  }
+  .case-bench[data-bench='inventario'] { --paper-grid: #a1575b36; --sketch-x: 50%; }
+  .case-bench[data-bench='factura'] { --paper-grid: #6181993d; --sketch-x: 100%; }
+  .bench-plan {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .8rem;
+    margin-top: calc(-.72 * clamp(.85rem, 2.35vw, 2rem));
+    margin-bottom: .3rem;
+  }
+  .bench-scale {
+    display: block;
+    width: 44%;
+    height: 12px;
+    background: repeating-linear-gradient(90deg, #706c59b5 0 1px, transparent 1px 8px) left bottom / 100% 4px no-repeat,
+      repeating-linear-gradient(90deg, #706c59b5 0 1px, transparent 1px 32px) left bottom / 100% 8px no-repeat,
+      linear-gradient(#706c59b5,#706c59b5) left bottom / 100% 1px no-repeat;
+    opacity: .66;
+  }
+  .bench-drawing {
+    display: block;
+    width: clamp(7rem, 16vw, 12rem);
+    aspect-ratio: 122 / 49;
+    background: var(--bench-drawings) var(--sketch-x) 50% / 300% 100% no-repeat;
+    image-rendering: pixelated;
+  }
+  .case-bench .demo { position: relative; }
+
+  .demo { overflow: hidden; min-width: 0; border: 1px solid var(--rule); border-radius: .45rem; font: 500 .87rem/1.45 var(--font-outlier); }
+  .demo-head, .demo-foot { padding: .72rem clamp(.85rem, 2vw, 1.25rem); }
+  .demo-head span { font-size: .78rem; }
+  .demo-action, .demo-reset { min-height: 44px; font: 500 .93rem/1.25 var(--font-body); }
+  .demo-action { padding: .35rem .78rem; border: 1px solid transparent; border-radius: 3px; }
+  .demo-action:disabled { cursor: default; opacity: .58; }
+  .demo-reset { padding: .35rem; border: 0; background: transparent; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+
+  .stock-demo { color: #261e21; background: #fff8f4; border-color: #bea1a5; }
+  .stock-head { color: #fff8f4; background: #312427; border-bottom: 3px solid #ca3850; }
+  .stock-head strong { font: 700 1.05rem/1.15 var(--font-display); }
+  .stock-body { display: grid; grid-template-columns: .8fr minmax(0, 1.2fr); gap: .8rem; align-items: center; padding: .85rem clamp(.7rem, 2vw, 1.25rem) .42rem; }
+  .mime-scene { display: grid; place-items: end center; min-height: 5.4rem; background: repeating-linear-gradient(90deg, #fae6df 0 11px, #f3d7d5 11px 22px); border-bottom: 3px solid #b72b43; }
+  .mime {
+    display: block;
+    width: min(100%, 9rem);
+    aspect-ratio: 66 / 62;
+    background: var(--mime-sprites) 0% 50% / 500% 100% no-repeat;
+    image-rendering: pixelated;
+  }
+  .mime[data-sold-out='true'] { background-position: 100% 50%; }
+  .stock-ticket { display: grid; gap: .26rem; padding: .5rem .55rem .67rem; background: #fffdf9; border: 1px solid #dcc5c8; border-bottom: 2px dashed #b48a91; overflow-wrap: anywhere; }
+  .ticket-label { color: #79515c; font-size: .69rem; }
+  .stock-ticket strong { font: 700 clamp(1.06rem, 1.6vw, 1.25rem)/1.15 var(--font-display); }
+  .stock-ticket output { color: #594046; font-size: .75rem; }
+  .stock-demo .demo-action { background: #a91f38; color: #fff8f4; }
+  .stock-demo .demo-action:hover:not(:disabled) { background: #85182d; }
+  .stock-demo .demo-reset { color: #842138; }
+
+  .invoice { color: #24384a; background: #fffdfa; border-color: #adbbc3; }
+  .invoice-head { background: #e4ebef; border-bottom: 1px solid #b3c2cc; }
+  .invoice-head span { color: #3f5267; }
+  .invoice-steps { display: flex; list-style: none; margin: 0; padding: .89rem clamp(.8rem, 2vw, 1.25rem) .5rem; gap: .35rem; }
+  .invoice-steps li { flex: 1; min-width: 0; color: #536378; font-size: .75rem; text-align: center; }
+  .invoice-steps li::before { content: ''; display: block; height: 3px; margin-bottom: .4rem; background: #d4dee4; }
+  .invoice-steps li[aria-current='step'] { color: #2d506e; font-weight: 700; }
+  .invoice-steps li[aria-current='step']::before { background: #587e9b; }
+  .invoice-details { margin: .15rem clamp(.85rem, 2vw, 1.25rem) .05rem; }
+  .invoice-details div { display: flex; justify-content: space-between; gap: .55rem; padding: .34rem 0; border-bottom: 1px dotted #b7c5cf; font-size: .74rem; }
+  .invoice-details dd { margin: 0; text-align: right; }
+  .invoice-actions output { color: #314b63; font-size: .74rem; }
+  .invoice-actions output[data-missing='true'] { color: #992f40; }
+  .invoice-actions output[data-validated='true'] { color: #24674d; }
+  .invoice .demo-action { color: #f8fbfc; background: #3b5871; }
+  .invoice .demo-action:hover { background: #273f58; }
+
+  @media (min-width: 47rem) {
+    .project-case { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+    .demo { font-size: .94rem; }
+  }
+</style>

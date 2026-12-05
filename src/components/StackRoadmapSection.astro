@@ -1,0 +1,178 @@
+---
+import { roadmapMilestones, roadmapTracks } from '../data/capabilities';
+---
+<section class="learning-route" id="ruta-ia" aria-labelledby="ruta-titulo">
+  <div class="container">
+    <header class="route-heading" data-scroll-reveal="heading">
+      <h2 id="ruta-titulo">Mi ruta hacia <em>AI Engineering.</em></h2>
+    </header>
+    <div class="route-columns">
+      <div class="route-block" data-scroll-reveal="notebook">
+        <ol class="route-milestones" aria-label="Etapas de aprendizaje">
+          {roadmapMilestones.map((milestone) => (
+            <li aria-current={milestone.state === 'Hoy' ? 'step' : undefined}>
+              <div class="route-state">
+                <span>{milestone.state}</span>
+                {milestone.state === 'Hoy' && <span class="route-sprites" aria-hidden="true">
+                  <canvas width="40" height="40" data-tech-sprite="python"></canvas>
+                  <canvas width="40" height="40" data-tech-sprite="sql"></canvas>
+                </span>}
+              </div>
+              <h3>{milestone.title}</h3>
+              <p>{milestone.detail}</p>
+            </li>
+          ))}
+        </ol>
+        <details class="route-plan">
+          <summary>Ver el plan de estudio</summary>
+          <dl class="route-tracks">
+            {roadmapTracks.map((track) => (
+              <div><dt>{track.title}</dt><dd>{track.detail}</dd></div>
+            ))}
+          </dl>
+        </details>
+      </div>
+      <div class="route-example" data-scroll-reveal="note">
+        <aside class="route-enquiry" aria-labelledby="route-example-title">
+          <h3 id="route-example-title">Así probaría el buscador</h3>
+          <p class="route-question">¿Cuándo conviene usar <code>LEFT JOIN</code>?</p>
+          <dl>
+            <div>
+              <dt>Con evidencia</dt>
+              <dd>Responder y citar el fragmento de la lección.</dd>
+            </div>
+            <div>
+              <dt>Sin evidencia</dt>
+              <dd>Decir que no encontró respaldo en las lecciones.</dd>
+            </div>
+          </dl>
+        </aside>
+        <div class="route-landscape" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .learning-route {
+    --notebook-paper: #f9f2e2;
+    --notebook-line: #657a6929;
+    --notebook-margin: #a85447;
+    --ink: #1c3228;
+    --muted: #43564a;
+    --rule: #cbc4b0;
+    background: linear-gradient(130deg, #f5eddd 0%, #f9f3e7 46%, #e9dec7 100%);
+    color: var(--ink);
+    padding-block: clamp(2.6rem, 5.3vw, 5.1rem);
+  }
+  .route-heading {border-bottom:1px solid var(--rule);padding-bottom:clamp(1.1rem,2.2vw,2rem)}
+  .route-state {display:flex;align-items:center;gap:.55rem;font:500 .77rem/1.4 var(--font-outlier);color:var(--muted)}
+  .route-sprites {display:flex;gap:.22rem}
+  .route-sprites canvas {display:block;width:20px;height:20px;image-rendering:pixelated}
+  .route-heading h2 {font:700 clamp(2.3rem,5vw,5rem)/1.04 var(--font-display);letter-spacing:-.058em}
+  .route-heading em {font:italic 400 1.06em/1 Georgia,serif;color:#80512d;letter-spacing:-.052em}
+  .route-columns {display:grid;gap:clamp(1.55rem,4vw,4rem);margin-top:clamp(1.25rem,2.7vw,2.4rem);align-items:start}
+  .route-block {
+    --notebook-indent: clamp(1.65rem, 4.7vw, 3.3rem);
+    padding: clamp(1.15rem, 2.35vw, 2rem) clamp(.85rem, 3vw, 2rem) clamp(.7rem, 1.75vw, 1.25rem) var(--notebook-indent);
+    background:
+      linear-gradient(90deg, transparent calc(var(--notebook-indent) - .7rem), var(--notebook-margin) calc(var(--notebook-indent) - .7rem) calc(var(--notebook-indent) - .65rem), transparent calc(var(--notebook-indent) - .65rem)),
+      repeating-linear-gradient(0deg, transparent 0 1.55rem, var(--notebook-line) 1.55rem calc(1.55rem + 1px)),
+      var(--notebook-paper);
+    border: 1px solid #c9bba4;
+    box-shadow: 3px 3px 0 #e6dbc5, 4px 4px 0 #c9bba4, 7px 7px 0 #ded2bb, 8px 8px 0 #c9bba4;
+    margin: 0 8px 8px 0;
+  }
+  .route-milestones {margin:0;padding:0;list-style:none}
+  .route-milestones li {position:relative;padding:0 0 1rem 1rem}
+  .route-milestones li::before {content:'';position:absolute;left:0;top:.54rem;width:7px;height:7px;outline:1px solid #627669;background:var(--notebook-paper);z-index:1}
+  .route-milestones li:not(:last-child)::after {content:'';position:absolute;left:3px;top:.65rem;bottom:-.65rem;border-left:1px dashed #879585}
+  .route-milestones li[aria-current='step']::before {background:#a54834;outline-color:#a54834;box-shadow:0 0 0 4px #e5d9c6}
+  .route-milestones li[aria-current='step'] .route-state {color:#8e3d2c}
+  .route-milestones li:last-child::before {outline-color:#9f6646;background:#f0dbc2}
+  .route-milestones h3 {margin-top:.13rem;font:700 clamp(1.19rem,2vw,1.5rem)/1.16 var(--font-display);letter-spacing:-.035em}
+  .route-milestones p,.route-tracks dd,.route-enquiry dd {margin:.32rem 0 0;color:var(--muted);font-size:.94rem;line-height:1.42}
+  .route-milestones p {max-width:58ch}
+  .route-plan {border-top:1px solid #b7ad99}
+  .route-plan summary {cursor:pointer;display:list-item;min-height:44px;padding:.68rem 0 .48rem;font-weight:500}
+  .route-plan summary::marker {color:#935037;font-size:.85em}
+  .route-plan summary:hover {color:var(--color-accent)}
+  .route-tracks {display:grid;gap:.75rem;margin:.35rem 0 .5rem}
+  .route-tracks dt {font-weight:700}
+  .route-example {
+    display:grid;
+    isolation:isolate;
+    align-items:center;
+    padding:clamp(.85rem,2.5vw,1.5rem);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 1rem, #60775d24 1rem calc(1rem + 1px)),
+      repeating-linear-gradient(90deg, transparent 0 1rem, #60775d19 1rem calc(1rem + 1px)),
+      #dfe1ca;
+    border:1px solid #a9ad94;
+    box-shadow:3px 3px 0 #cbcbb6;
+  }
+  .route-enquiry {
+    position:relative;
+    padding:clamp(1rem,2vw,1.4rem);
+    border:1px solid #b9b499;
+    background:#f6f2e3;
+    box-shadow:3px 3px 0 #b0b094;
+  }
+  .route-enquiry::before {
+    content:'';
+    position:absolute;
+    inset:-.38rem auto auto 14%;
+    width:3.5rem;
+    height:.68rem;
+    background:repeating-linear-gradient(90deg,#c7a467 0 2px,#dbbc81 2px 4px);
+    clip-path:polygon(0 0,100% 0,100% 68%,93% 68%,93% 100%,7% 100%,7% 68%,0 68%);
+  }
+  .route-enquiry h3 {margin:0;color:#425744;font:500 .76rem/1.45 var(--font-outlier);text-wrap:pretty}
+  .route-question {margin-top:.55rem;color:#22392c;font:700 clamp(1.35rem,2.3vw,1.9rem)/1.15 var(--font-display);letter-spacing:-.04em}
+  .route-question code {font:500 .78em/1.15 var(--font-outlier);letter-spacing:-.045em;color:#884d33}
+  .route-enquiry dl {display:grid;gap:.68rem;padding-top:.75rem;margin:.8rem 0 0;border-top:1px dashed #b5ac94}
+  .route-enquiry dt {font:700 .9rem/1.3 var(--font-display);color:#344d3e}
+  .route-enquiry dd {margin-top:.1rem}
+  .route-landscape {
+    position:relative;
+    z-index:-1;
+    height:clamp(2.7rem,6vw,4.6rem);
+    margin-top:.3rem;
+  }
+  .route-landscape span,
+  .route-landscape::before,
+  .route-landscape::after {
+    position:absolute;
+    inset:0;
+  }
+  .route-landscape::before {
+    content:'';
+    background:#b9b999;
+    clip-path:polygon(0 88%,7% 88%,7% 74%,13% 74%,13% 65%,19% 65%,19% 45%,23% 45%,23% 31%,27% 31%,27% 44%,31% 44%,31% 59%,36% 59%,36% 70%,43% 70%,43% 79%,48% 79%,48% 66%,53% 66%,53% 52%,58% 52%,58% 40%,63% 40%,63% 51%,69% 51%,69% 65%,75% 65%,75% 79%,100% 79%,100% 100%,0 100%);
+  }
+  .route-landscape::after {
+    content:'';
+    background:#879986;
+    clip-path:polygon(0 84%,6% 84%,6% 73%,12% 73%,12% 63%,18% 63%,18% 71%,25% 71%,25% 82%,32% 82%,32% 76%,41% 76%,41% 88%,50% 88%,50% 85%,60% 85%,60% 73%,66% 73%,66% 81%,74% 81%,74% 70%,83% 70%,83% 77%,100% 77%,100% 100%,0 100%);
+  }
+  .route-landscape span {
+    background:#b88e63;
+    z-index:1;
+    clip-path:polygon(76% 21%,78% 21%,78% 6%,79% 6%,79% 21%,81% 21%,81% 25%,79% 25%,79% 39%,78% 39%,78% 25%,76% 25%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .route-milestones li {
+      --entry-delay: 0;
+      opacity: clamp(.4, calc((var(--scroll-opacity, 1) - var(--entry-delay)) * 1.5), 1);
+      translate: 0 calc(var(--scroll-y, 0px) * var(--entry-delay));
+    }
+    .route-milestones li:nth-child(2) { --entry-delay: .14; }
+    .route-milestones li:nth-child(3) { --entry-delay: .28; }
+    .route-block:has(:focus-visible) .route-milestones li { opacity: 1; }
+  }
+  @media(min-width:36rem) { .route-tracks {grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media(min-width:56rem) {
+    .route-columns {grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}
+    .route-example {margin-top:clamp(.7rem,2vw,1.4rem)}
+  }
+</style>

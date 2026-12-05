@@ -1,0 +1,13 @@
+@import url('./tokens.css');
+@import url('./base.css');
+
+.section-kicker {
+  color: #4b6053;
+  font: 500 .78rem/1.5 var(--font-outlier);
+  letter-spacing: .05em;
+}
+
+.pixel-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
