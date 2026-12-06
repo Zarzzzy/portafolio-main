@@ -1,0 +1,28 @@
+---
+interface Props {
+  direction: 'up' | 'down' | 'left' | 'right';
+}
+
+const { direction } = Astro.props;
+---
+<span class="pixel-arrow" data-pixel-arrow={direction} aria-hidden="true"></span>
+
+<style>
+  .pixel-arrow {
+    display: block;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    clip-path: polygon(43% 0, 57% 0, 57% 15%, 72% 15%, 72% 30%, 86% 30%, 86% 44%, 100% 44%, 100% 58%, 71% 58%, 71% 43%, 57% 43%, 57% 100%, 43% 100%, 43% 43%, 29% 43%, 29% 58%, 0 58%, 0 44%, 14% 44%, 14% 30%, 28% 30%, 28% 15%, 43% 15%);
+  }
+  .pixel-arrow[data-pixel-arrow='down'] { rotate: 180deg; }
+  .pixel-arrow[data-pixel-arrow='left'] { rotate: -90deg; }
+  .pixel-arrow[data-pixel-arrow='right'] { rotate: 90deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pixel-arrow {
+      translate: var(--pixel-arrow-x, 0px) var(--pixel-arrow-y, 0px);
+      transition: translate .18s steps(3, end);
+    }
+  }
+</style>

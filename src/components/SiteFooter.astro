@@ -1,10 +1,17 @@
 ---
 import { profile } from '../data/profile';
+import PixelArrow from './PixelArrow.astro';
 ---
 <footer class="colophon">
-  <div class="container footer-inner" data-scroll-reveal>
-    <span>{profile.brandName} <span class="place">· {profile.location}</span></span>
-    <a class="return-plate" href="#inicio">Volver al taller <span class="return-arrow" aria-hidden="true"></span></a>
+  <div class="container footer-inner">
+    <p class="footer-signature">
+      {profile.brandName}<span class="place-divider" aria-hidden="true"> · </span><span class="place">{profile.location}</span>
+    </p>
+    <a class="return-plate" href="#inicio">
+      <span class="return-label">Volver al taller</span>
+      <span class="return-label-short">Al inicio</span>
+      <PixelArrow direction="up" />
+    </a>
   </div>
 </footer>
 <style>
@@ -14,7 +21,7 @@ import { profile } from '../data/profile';
     background: linear-gradient(180deg, #253c30 0 2px, #102019 2px 6px, transparent 6px), #102019;
   }
   .footer-inner { min-height: 5.15rem; display:flex; align-items:center; justify-content:space-between; gap:.7rem 1rem; flex-wrap:wrap; padding-block:.85rem 1rem; font-size:.9rem; }
-  .footer-inner > span { color:#efefda; font-weight:500; }
+  .footer-signature { color:#efefda; font-weight:500; }
   .place { color:#bbcdbe; font-weight:400; }
   .return-plate {
     display: inline-flex;
@@ -31,16 +38,21 @@ import { profile } from '../data/profile';
     font: 700 .91rem/1.2 var(--font-display);
     text-decoration: none;
   }
-  .return-plate:is(:hover, :focus-visible) { background: linear-gradient(180deg, #ffe2b1, #e9ba81); }
+  .return-plate:is(:hover, :focus-visible) { --pixel-arrow-y: -3px; background: linear-gradient(180deg, #ffe2b1, #e9ba81); }
   .return-plate:focus-visible { outline: 2px solid var(--light-amber); outline-offset: 4px; }
-  .return-arrow {
-    width: 14px;
-    height: 14px;
-    background: currentColor;
-    clip-path: polygon(43% 0, 57% 0, 57% 15%, 72% 15%, 72% 30%, 86% 30%, 86% 44%, 100% 44%, 100% 58%, 71% 58%, 71% 43%, 57% 43%, 57% 100%, 43% 100%, 43% 43%, 29% 43%, 29% 58%, 0 58%, 0 44%, 14% 44%, 14% 30%, 28% 30%, 28% 15%, 43% 15%);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .return-arrow { transition: translate .18s steps(3, end); }
-    .return-plate:is(:hover, :focus-visible) .return-arrow { translate: 0 -3px; }
+  .return-label-short { display: none; }
+  @media (max-width: 36rem) {
+    .footer-inner {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: .75rem;
+      padding-block: .85rem max(1rem, env(safe-area-inset-bottom));
+    }
+    .footer-signature { font-size: .86rem; line-height: 1.35; }
+    .place { display: block; margin-top: .16rem; font-size: .78rem; }
+    .place-divider, .return-label { display: none; }
+    .return-label-short { display: inline; }
+    .return-plate { gap: .52rem; padding-inline: .65rem; font-size: .84rem; white-space: nowrap; }
   }
 </style>

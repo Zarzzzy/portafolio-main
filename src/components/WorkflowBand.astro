@@ -3,6 +3,7 @@ import { workflowSteps } from '../data/workflow';
 import workshop from '../assets/flujo-banco.png';
 import pets from '../assets/flujo-mascotas.png';
 import loft from '../assets/flujo-repisa.png';
+import PixelArrow from './PixelArrow.astro';
 ---
 
 <section class="memimo-lab" id="flujo" aria-labelledby="flujo-titulo" data-process style={`--loft: url("${loft.src}")`}>
@@ -15,7 +16,7 @@ import loft from '../assets/flujo-repisa.png';
       <p>Una venta de ejemplo en la Heladería Memimo, desde la primera regla del negocio hasta la comprobación final.</p>
     </header>
 
-    <div class="lab-controls" data-step-controls hidden>
+    <div class="lab-controls" role="group" aria-label="Recorrer las etapas" data-step-controls hidden>
       <div class="lab-steps" role="group" aria-label="Seleccionar etapa del proceso">
         {workflowSteps.map((step, index) => (
           <button type="button" data-step aria-controls={`flujo-${step.id}`} aria-pressed={index === 0}>
@@ -23,13 +24,11 @@ import loft from '../assets/flujo-repisa.png';
           </button>
         ))}
       </div>
+      <button class="lab-page" type="button" data-prev aria-label="Etapa anterior"><PixelArrow direction="left" /></button>
       <select aria-label="Etapa del proceso" data-step-select>
         {workflowSteps.map((step, i) => <option value={i}>{i + 1}. {step.label}</option>)}
       </select>
-      <div class="lab-pager" aria-label="Recorrer las etapas">
-        <button type="button" data-prev aria-label="Etapa anterior">←</button>
-        <button type="button" data-next aria-label="Etapa siguiente">→</button>
-      </div>
+      <button class="lab-page" type="button" data-next aria-label="Etapa siguiente"><PixelArrow direction="right" /></button>
       <span class="visually-hidden" aria-live="polite" data-step-status></span>
     </div>
 
@@ -253,17 +252,32 @@ import loft from '../assets/flujo-repisa.png';
   .lab-head h2 em {color:var(--amber);font:italic 400 1.09em/1 Georgia,serif;letter-spacing:-.055em;white-space:nowrap}
   .lab-head > p,.lab-summary,.lab-copy dd {color:#d2ded4;font-family:var(--font-body);line-height:1.52}
   .lab-head > p {max-width:37ch}
-  .lab-controls {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-block:1px solid var(--line);padding-block:.6rem}
+  .lab-controls {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;border-block:1px solid var(--line);padding-block:.6rem}
   .lab-controls[hidden], .lab-panel[hidden] {display:none}
   .lab-steps {display:none}
   .lab-controls select,.lab-controls button {background:transparent;color:var(--cream);font:500 .875rem/1.25 var(--font-body);border:1px solid transparent;border-radius:4px;cursor:pointer;min-height:44px}
-  .lab-controls select {background:#20392e;border-color:#617868;padding:.55rem .65rem;min-width:8em;flex:1;max-width:17em}
+  .lab-controls select {width:100%;min-width:0;padding:.55rem .65rem;background:#20392e;border-color:#617868;color-scheme:dark}
   .lab-controls :focus-visible {outline:2px solid var(--amber);outline-offset:2px}
   .lab-controls button:hover {background:#294639}
   .lab-steps button[aria-pressed='true'] {background:var(--cream);color:var(--pine)}
   .lab-steps button span {font:500 .71rem/1 var(--font-outlier);opacity:.82;margin-right:.5rem}
-  .lab-pager {display:flex;gap:6px}
-  .lab-pager button {width:44px;border-color:#687d6e;font-size:1.1rem}
+  .lab-controls .lab-page {
+    display:grid;
+    place-items:center;
+    width:44px;
+    height:44px;
+    padding:0;
+    border:1px solid #6d7559;
+    border-top-color:#a59466;
+    border-radius:2px;
+    color:var(--amber);
+    background:linear-gradient(180deg,#364d38,#21372b);
+    box-shadow:inset 0 1px #e9c78c28,inset 0 -2px #0a1e1680,1px 2px #081b13;
+  }
+  .lab-controls .lab-page:is(:hover,:focus-visible) {
+    color:#ffda9e;
+    background:linear-gradient(180deg,#475c43,#2b4736);
+  }
   .lab-playbench {
     position:relative;
     overflow:hidden;
@@ -475,11 +489,14 @@ import loft from '../assets/flujo-repisa.png';
     .lab-head {grid-template-columns:1.25fr .75fr}
     .lab-panel {grid-template-columns:1fr 1fr}
     .lab-desk {min-height:19rem}
+    .lab-controls {grid-template-columns:minmax(0,1fr) 44px 44px}
     .lab-steps {display:flex;gap:3px;flex-wrap:wrap}
     .lab-steps button {padding:.6rem clamp(.55rem,1.1vw,1.1rem)}
     .lab-controls select {display:none}
   }
   @media(prefers-reduced-motion:no-preference) {
+    .lab-page[data-prev]:is(:hover,:focus-visible) {--pixel-arrow-x:-2px}
+    .lab-page[data-next]:is(:hover,:focus-visible) {--pixel-arrow-x:2px}
     .lab-panel[data-step-enter] .lab-desk {animation:paper-in 240ms ease-out}
     @keyframes paper-in {from{transform:translateY(7px);opacity:.84} to{transform:translateY(0);opacity:1}}
   }
